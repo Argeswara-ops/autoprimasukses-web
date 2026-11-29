@@ -39,13 +39,14 @@ class RegisteredUserController extends Controller
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'role' => User::ROLE_ADMIN,
+            'approval_status' => User::APPROVAL_PENDING,
             'password' => Hash::make($request->password),
         ]);
 
         event(new Registered($user));
 
-        Auth::login($user);
-
-        return redirect(route('dashboard', absolute: false));
+        return redirect()->route('login')
+            ->with('status', "Pendaftaran berhasil untuk {$user->email}! Mohon tunggu persetujuan Admin Utama sebelum dapat masuk ke sistem.");
     }
 }

@@ -1,3 +1,4 @@
+@php($siteSetting = $setting ?? \App\Models\HomepageSetting::current())
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,7 +9,7 @@
     <link rel="icon" href="{{ asset('images/logo-aps.jpeg') }}" type="image/jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased">
@@ -18,10 +19,10 @@
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
             <!-- Logo -->
             <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <img src="{{ asset('images/logo-aps.jpeg') }}" alt="Logo PT Auto Prima Sukses" class="h-11 w-auto object-contain">
+                <img src="{{ $siteSetting->hero_image_url }}" alt="Logo {{ $siteSetting->company_name }}" class="h-11 w-auto object-contain">
                 <div class="hidden sm:block">
-                    <p class="font-black leading-none text-[#0B2D6B]">Auto Prima Sukses</p>
-                    <p class="mt-0.5 text-[10px] font-bold tracking-widest text-slate-400 uppercase">Trusted Trading</p>
+                    <p class="font-black leading-none text-[#0B2D6B]">{{ $siteSetting->company_name }}</p>
+                    <p class="mt-0.5 text-[10px] font-bold tracking-widest text-slate-400 uppercase">{{ $siteSetting->company_tagline }}</p>
                 </div>
             </a>
 
@@ -36,7 +37,7 @@
                 <a href="{{ route('catalog') }}"
                    class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-[#0B2D6B] transition">Katalog</a>
                 
-                <a href="https://wa.me/?text={{ urlencode('Halo PT Auto Prima Sukses, saya ingin menanyakan informasi produk & distribusi cat Huber.') }}"
+                <a href="{{ $siteSetting->whatsappUrl('Halo '.$siteSetting->company_name.', saya ingin menanyakan informasi produk & distribusi.') }}"
                    target="_blank" rel="noopener"
                    class="ml-2 inline-flex items-center gap-1.5 rounded-xl bg-[#D91B24] px-4 py-2 text-xs font-black text-white hover:bg-red-700 transition shadow-sm">
                     <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24">
@@ -80,7 +81,7 @@
                     <a href="{{ route('dashboard') }}"
                        class="mt-1 rounded-xl bg-[#0B2D6B] px-4 py-3 text-sm font-black text-white text-center">Dashboard Admin</a>
                 @endauth
-                <a href="https://wa.me/?text={{ urlencode('Halo PT Auto Prima Sukses, saya ingin menanyakan informasi produk & distribusi cat Huber.') }}"
+                <a href="{{ $siteSetting->whatsappUrl('Halo '.$siteSetting->company_name.', saya ingin menanyakan informasi produk & distribusi.') }}"
                    target="_blank" rel="noopener"
                    class="mt-2 rounded-xl bg-[#D91B24] px-4 py-3 text-sm font-black text-white text-center flex items-center justify-center gap-2">
                     <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
@@ -127,15 +128,17 @@
                 <!-- Brand -->
                 <div class="sm:col-span-1">
                     <div class="flex items-center gap-3">
-                        <img src="{{ asset('images/logo-aps.jpeg') }}" alt="PT Auto Prima Sukses" class="h-14 w-14 rounded-xl bg-white object-contain p-1">
+                        <img src="{{ $siteSetting->hero_image_url }}" alt="{{ $siteSetting->company_name }}" class="h-14 w-14 rounded-xl bg-white object-contain p-1">
                         <div>
-                            <p class="font-black text-white leading-tight">PT Auto Prima Sukses</p>
-                            <p class="mt-1 text-xs font-bold text-blue-200 tracking-widest uppercase">Trusted Trading</p>
+                            <p class="font-black text-white leading-tight">{{ $siteSetting->company_name }}</p>
+                            <p class="mt-1 text-xs font-bold text-blue-200 tracking-widest uppercase">{{ $siteSetting->company_tagline }}</p>
                         </div>
                     </div>
+                    @if($siteSetting->footer_quote)
                     <p class="mt-4 text-sm font-black tracking-wider text-blue-100 italic">
-                        "CONNECTING BUSINESS, CREATING VALUE."
+                        {{ $siteSetting->footer_quote }}
                     </p>
+                    @endif
                 </div>
                 <!-- Links -->
                 <div>
@@ -155,27 +158,27 @@
                             <svg class="h-4 w-4 shrink-0 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                             </svg>
-                            autoprimasukses.my.id
+                            {{ $siteSetting->website_domain }}
                         </span>
                         <span class="inline-flex items-center gap-2">
                             <svg class="h-4 w-4 shrink-0 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
-                            info@autoprimasukses.my.id
+                            {{ $siteSetting->contact_email }}
                         </span>
                         <span class="inline-flex items-center gap-2">
                             <svg class="h-4 w-4 shrink-0 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
-                            Jawa Timur, Indonesia
+                            {{ $siteSetting->office_address }}
                         </span>
                     </div>
                 </div>
             </div>
             <div class="mt-8 border-t border-white/10 pt-6 flex flex-col items-center gap-2 text-xs text-blue-300 sm:flex-row sm:justify-between">
-                <span>© {{ date('Y') }} PT Auto Prima Sukses. All rights reserved.</span>
-                <span>autoprimasukses.my.id</span>
+                <span>© {{ date('Y') }} {{ $siteSetting->footer_copyright }}</span>
+                <span>{{ $siteSetting->website_domain }}</span>
             </div>
         </div>
     </footer>

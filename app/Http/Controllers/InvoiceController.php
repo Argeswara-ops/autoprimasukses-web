@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Product;
@@ -62,15 +63,17 @@ class InvoiceController extends Controller
         ));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $products = Product::orderBy('name')->get();
+        $customers = Customer::orderBy('name')->get();
+        $selectedCustomerId = $request->integer('customer_id') ?: null;
         $month = now()->format('Ym');
         $last = Invoice::query()->where('invoice_number', 'like', "APS-INV-$month-%")->latest('id')->first();
         $sequence = $last ? (((int) substr((string) $last->invoice_number, -3)) + 1) : 1;
         $suggestedInvoiceNumber = sprintf('APS-INV-%s-%03d', $month, $sequence);
 
-        return view('invoices.create', compact('products', 'suggestedInvoiceNumber'));
+        return view('invoices.create', compact('products', 'customers', 'selectedCustomerId', 'suggestedInvoiceNumber'));
     }
 
     public function show(Invoice $invoice): View
@@ -87,6 +90,13 @@ class InvoiceController extends Controller
         return view('invoices.print', compact('invoice'));
     }
 
+    public function receipt(Invoice $invoice): View
+    {
+        $invoice->load('items.product');
+
+        return view('invoices.receipt', compact('invoice'));
+    }
+
     public function deliveryOrder(Invoice $invoice): View
     {
         $invoice->load('items.product');
@@ -97,6 +107,9 @@ class InvoiceController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'customer_id' => 'nullable|exists:customers,id',
+            'save_customer' => 'nullable|boolean',
+            'customer_type' => 'nullable|string|in:Bengkel,Toko Cat,Dealer,Lainnya',
             'customer_name' => 'required|string|max:150',
             'customer_address' => 'nullable|string|max:255',
             'customer_phone' => 'nullable|string|max:50',
@@ -105,6 +118,7 @@ class InvoiceController extends Controller
             'payment_method' => 'nullable|string|max:50',
             'sales_person' => 'nullable|string|max:100',
             'discount' => 'nullable|numeric|min:0',
+            'discount_type' => 'nullable|in:nominal,percent',
             'status' => 'required|in:Belum Lunas,Lunas,Pending',
             'notes' => 'nullable|string|max:500',
             'items' => 'required|array|min:1',
@@ -113,7 +127,21 @@ class InvoiceController extends Controller
             'items.*.price' => 'nullable|numeric|min:0',
         ]);
 
-        $invoice = DB::transaction(function () use ($validated) {
+        $invoice = DB::transaction(function () use ($validated, $request) {
+            $customerId = $validated['customer_id'] ?? null;
+            if (! $customerId && $request->boolean('save_customer')) {
+                $customer = Customer::firstOrCreate(
+                    ['name' => trim($validated['customer_name'])],
+                    [
+                        'type' => $validated['customer_type'] ?? 'Bengkel',
+                        'phone' => $validated['customer_phone'] ?? null,
+                        'address' => $validated['customer_address'] ?? null,
+                        'sales_person' => $validated['sales_person'] ?? null,
+                    ]
+                );
+                $customerId = $customer->id;
+            }
+
             $month = now()->format('Ym');
             $last = Invoice::query()->where('invoice_number', 'like', "APS-INV-$month-%")->lockForUpdate()->latest('id')->first();
             $sequence = $last ? (((int) substr((string) $last->invoice_number, -3)) + 1) : 1;
@@ -124,6 +152,7 @@ class InvoiceController extends Controller
 
             $invoice = Invoice::create([
                 'invoice_number' => $invoiceNumber,
+                'customer_id' => $customerId,
                 'customer_name' => $validated['customer_name'],
                 'customer_address' => $validated['customer_address'] ?? null,
                 'customer_phone' => $validated['customer_phone'] ?? null,
@@ -172,13 +201,19 @@ class InvoiceController extends Controller
                 }
             }
 
-            $discount = (float) ($validated['discount'] ?? 0);
+            $rawDiscount = (float) ($validated['discount'] ?? 0);
+            $discountType = $validated['discount_type'] ?? 'nominal';
+            $discount = $discountType === 'percent'
+                ? round($subtotal * min(100, max(0, $rawDiscount)) / 100, 2)
+                : min($subtotal, max(0, $rawDiscount));
+
             $afterDiscount = max(0, $subtotal - $discount);
             $tax = round($afterDiscount * 0.11, 2);
             $grandTotal = $afterDiscount + $tax;
 
             $invoice->update([
                 'subtotal' => $subtotal,
+                'discount' => $discount,
                 'tax' => $tax,
                 'total' => $grandTotal,
                 'tax_ppn' => $tax,
@@ -207,6 +242,8 @@ class InvoiceController extends Controller
             'due_date' => 'nullable|date',
             'payment_method' => 'nullable|string|max:50',
             'sales_person' => 'nullable|string|max:100',
+            'discount' => 'nullable|numeric|min:0',
+            'discount_type' => 'nullable|in:nominal,percent',
             'status' => 'required|in:Belum Lunas,Lunas,Pending',
             'notes' => 'nullable|string|max:500',
         ]);
@@ -217,6 +254,27 @@ class InvoiceController extends Controller
         } elseif (! $isPaid) {
             $validated['payment_date'] = null;
         }
+
+        if (array_key_exists('discount', $validated)) {
+            $subtotal = (float) $invoice->subtotal;
+            $rawDiscount = (float) ($validated['discount'] ?? 0);
+            $discountType = $validated['discount_type'] ?? 'nominal';
+            $discount = $discountType === 'percent'
+                ? round($subtotal * min(100, max(0, $rawDiscount)) / 100, 2)
+                : min($subtotal, max(0, $rawDiscount));
+
+            $afterDiscount = max(0, $subtotal - $discount);
+            $tax = round($afterDiscount * 0.11, 2);
+            $grandTotal = $afterDiscount + $tax;
+
+            $validated['discount'] = $discount;
+            $validated['tax'] = $tax;
+            $validated['tax_ppn'] = $tax;
+            $validated['total'] = $grandTotal;
+            $validated['grand_total'] = $grandTotal;
+        }
+
+        unset($validated['discount_type']);
 
         $invoice->update($validated);
 

@@ -11,6 +11,7 @@ class Invoice extends Model
 
     protected $fillable = [
         'invoice_number',
+        'customer_id',
         'customer_name',
         'customer_address',
         'customer_phone',
@@ -37,6 +38,11 @@ class Invoice extends Model
         'due_date' => 'date',
         'payment_date' => 'date',
     ];
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
 
     public function items()
     {

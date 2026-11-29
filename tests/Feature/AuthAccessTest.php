@@ -117,6 +117,19 @@ class AuthAccessTest extends TestCase
             ->assertSee('PPN (11%)');
     }
 
+    public function test_product_margin_is_calculated_in_nominal_and_percent(): void
+    {
+        $product = new Product([
+            'name' => 'Huber Clear Test',
+            'size' => '1 Lt',
+            'selling_price' => 120000,
+            'purchase_price' => 90000,
+        ]);
+
+        $this->assertEquals(30000.0, $product->margin_amount);
+        $this->assertEquals(25.0, $product->margin_percent);
+    }
+
     public function test_catalog_separates_series_and_sizes_uniquely(): void
     {
         Product::create([

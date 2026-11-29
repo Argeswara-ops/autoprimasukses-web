@@ -31,13 +31,14 @@ class SuggestPoController extends Controller
         ]);
 
         $targetMonths = (int) ($validated['target_months'] ?? 1);
+        $multiplier = (float) ($validated['month_multiplier'] ?? 1);
         $poNumberPrefix = 'PO-JATIM-'.now()->format('Ym');
         $count = PurchaseOrder::where('po_number', 'like', $poNumberPrefix.'-%')->count();
 
         foreach (Product::where('stock', '>=', 0)->get() as $product) {
             $unitPerBox = $product->unit_per_box ?: $product->box_content ?: 1;
             $avgMonthlySales = (int) ceil(max(0, $product->invoiceItems()->sum('quantity')) / 12);
-            $suggestedBoxes = (int) ceil((($avgMonthlySales * $targetMonths) - $product->stock) / $unitPerBox);
+            $suggestedBoxes = (int) ceil((($avgMonthlySales * $targetMonths * $multiplier) - $product->stock) / $unitPerBox);
             $suggestedBoxes = max(0, $suggestedBoxes);
 
             $count++;

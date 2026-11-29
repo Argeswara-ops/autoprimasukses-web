@@ -2,17 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Brand;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
+    private function masterOptions(): array
+    {
+        $defaultCategories = ['Basecoat', 'Clearcoats', 'Degreaser', 'Hardener', 'Primer', 'Thinner'];
+        $defaultBrands = ['Huber'];
+        $defaultSizes = ['0.05 Lt', '0.2 Lt', '0.5 Lt', '0.6 Lt', '0.8 Lt', '0.9 Lt', '1 Lt', '1.5 Lt', '5 Lt', '20 Lt', '200 gram'];
+
+        $dbCategories = Product::query()->whereNotNull('category')->where('category', '!=', '')->distinct()->pluck('category')->all();
+        $dbBrands = Product::query()->whereNotNull('brand')->where('brand', '!=', '')->distinct()->pluck('brand')->all();
+        $masterBrands = Brand::query()->pluck('name')->all();
+        $dbSizes = Product::query()->whereNotNull('size')->where('size', '!=', '')->distinct()->pluck('size')->all();
+
+        $categories = collect(array_merge($defaultCategories, $dbCategories))->unique()->sort()->values();
+        $brands = collect(array_merge($defaultBrands, $masterBrands, $dbBrands))->unique()->sort()->values();
+        $sizes = collect(array_merge($defaultSizes, $dbSizes))->unique()->values();
+
+        return compact('categories', 'brands', 'sizes');
+    }
+
     public function index(Request $request)
     {
         $perPage = (int) $request->input('per_page', 20);
         if (! in_array($perPage, [10, 20, 50, 100], true)) {
             $perPage = 20;
         }
+
+        $stockStatus = $request->string('stock_status')->trim()->toString();
+        $sort = $request->string('sort')->trim()->toString();
 
         $products = Product::query()
             ->when($request->filled('search'), function ($query) use ($request) {
@@ -24,35 +47,52 @@ class ProductController extends Controller
                 });
             })
             ->when($request->filled('category'), fn ($query) => $query->where('category', trim($request->category)))
+            ->when($request->filled('brand'), fn ($query) => $query->where('brand', trim($request->brand)))
             ->when($request->filled('size'), fn ($query) => $query->where('size', trim($request->size)))
-            ->orderBy('name')
+            ->when($stockStatus === 'in_stock', fn ($query) => $query->where('stock', '>', 0))
+            ->when($stockStatus === 'safe', fn ($query) => $query->whereColumn('stock', '>', 'box_content'))
+            ->when($stockStatus === 'low', fn ($query) => $query->where('stock', '>', 0)->whereColumn('stock', '<=', 'box_content'))
+            ->when($stockStatus === 'empty', fn ($query) => $query->where('stock', '<=', 0))
+            ->when($sort === 'stock_desc', fn ($query) => $query->orderByDesc('stock')->orderBy('name'))
+            ->when($sort === 'stock_asc', fn ($query) => $query->orderBy('stock')->orderBy('name'))
+            ->when(! in_array($sort, ['stock_desc', 'stock_asc'], true), fn ($query) => $query->orderBy('category')->orderBy('brand')->orderBy('name'))
             ->paginate($perPage)
             ->withQueryString();
 
-        $categories = Product::query()
+        $totalCount = Product::count();
+        $inStockCount = Product::where('stock', '>', 0)->count();
+        $lowStockCount = Product::where('stock', '>', 0)->whereColumn('stock', '<=', 'box_content')->count();
+        $emptyStockCount = Product::where('stock', '<=', 0)->count();
+
+        $categoryCounts = Product::query()
+            ->when($stockStatus === 'in_stock', fn ($q) => $q->where('stock', '>', 0))
+            ->when($stockStatus === 'empty', fn ($q) => $q->where('stock', '<=', 0))
             ->whereNotNull('category')
-            ->where('category', '!=', '')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
+            ->groupBy('category')
+            ->selectRaw('category, count(*) as total')
+            ->pluck('total', 'category');
 
-        if ($categories->isEmpty()) {
-            $categories = collect(['Basecoat', 'Clearcoats', 'Degreaser', 'Hardener', 'Primer', 'Thinner']);
-        }
+        extract($this->masterOptions());
 
-        $sizes = Product::query()
-            ->whereNotNull('size')
-            ->where('size', '!=', '')
-            ->distinct()
-            ->orderBy('size')
-            ->pluck('size');
-
-        return view('products.index', compact('products', 'categories', 'sizes', 'perPage'));
+        return view('products.index', compact(
+            'products',
+            'categories',
+            'brands',
+            'sizes',
+            'perPage',
+            'stockStatus',
+            'sort',
+            'totalCount',
+            'inStockCount',
+            'lowStockCount',
+            'emptyStockCount',
+            'categoryCounts'
+        ));
     }
 
     public function create()
     {
-        return view('products.create');
+        return view('products.create', $this->masterOptions());
     }
 
     public function store(Request $request)
@@ -60,29 +100,37 @@ class ProductController extends Controller
         $validated = $request->validate([
             'sku' => 'nullable|string|max:50|unique:products,sku',
             'name' => 'required|string',
-            'category' => 'nullable|string|max:100',
-            'brand' => 'nullable|string|max:100',
-            'size' => 'required|string',
+            'category' => 'required|string|max:100',
+            'brand' => 'required|string|max:100',
+            'size' => 'required|string|max:50',
+            'price_unit' => 'required|string|in:pcs,Liter,Set,Dus',
             'color_code' => 'nullable|string|max:100',
-            'stock' => 'required|integer',
-            'box_content' => 'required|integer',
-            'unit_per_box' => 'nullable|integer',
-            'selling_price' => 'required|numeric',
-            'purchase_price' => 'required|numeric',
+            'stock' => 'required|integer|min:0',
+            'box_content' => 'required|integer|min:1',
+            'unit_per_box' => 'nullable|integer|min:1',
+            'selling_price' => 'required|numeric|min:0',
+            'purchase_price' => 'required|numeric|min:0',
             'image' => 'nullable|image|max:2048',
+            'description' => 'nullable|string|max:2000',
+            'product_knowledge' => 'nullable|string|max:4000',
         ]);
+
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $validated['image'] = $request->file('image')->store('products', config('filesystems.media_disk', 'public'));
+        } else {
+            $validated['image'] = Product::defaultImageForCategory($validated['category'], $validated['name']);
         }
+
         $validated['unit_per_box'] = $validated['unit_per_box'] ?? $validated['box_content'];
+        Brand::firstOrCreate(['name' => trim($validated['brand'])]);
         Product::create($validated);
 
-        return redirect()->route('products.index')->with('success', 'Product created');
+        return redirect()->route('products.index')->with('success', 'Produk berhasil ditambahkan.');
     }
 
     public function edit(Product $product)
     {
-        return view('products.edit', compact('product'));
+        return view('products.edit', array_merge(['product' => $product], $this->masterOptions()));
     }
 
     public function update(Request $request, Product $product)
@@ -90,32 +138,45 @@ class ProductController extends Controller
         $validated = $request->validate([
             'sku' => 'nullable|string|max:50|unique:products,sku,'.$product->id,
             'name' => 'required|string',
-            'category' => 'nullable|string|max:100',
-            'brand' => 'nullable|string|max:100',
-            'size' => 'required|string',
+            'category' => 'required|string|max:100',
+            'brand' => 'required|string|max:100',
+            'size' => 'required|string|max:50',
+            'price_unit' => 'required|string|in:pcs,Liter,Set,Dus',
             'color_code' => 'nullable|string|max:100',
-            'stock' => 'required|integer',
-            'box_content' => 'required|integer',
-            'unit_per_box' => 'nullable|integer',
-            'selling_price' => 'required|numeric',
-            'purchase_price' => 'required|numeric',
+            'stock' => 'required|integer|min:0',
+            'box_content' => 'required|integer|min:1',
+            'unit_per_box' => 'nullable|integer|min:1',
+            'selling_price' => 'required|numeric|min:0',
+            'purchase_price' => 'required|numeric|min:0',
             'image' => 'nullable|image|max:2048',
+            'description' => 'nullable|string|max:2000',
+            'product_knowledge' => 'nullable|string|max:4000',
         ]);
+
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $disk = config('filesystems.media_disk', 'public');
+            if ($product->image && ! str_starts_with($product->image, 'images/')) {
+                Storage::disk($disk)->delete($product->image);
+            }
+            $validated['image'] = $request->file('image')->store('products', $disk);
         } else {
             unset($validated['image']);
         }
+
         $validated['unit_per_box'] = $validated['unit_per_box'] ?? $validated['box_content'];
+        Brand::firstOrCreate(['name' => trim($validated['brand'])]);
         $product->update($validated);
 
-        return redirect()->route('products.index')->with('success', 'Product updated');
+        return redirect()->route('products.index')->with('success', 'Produk berhasil diperbarui.');
     }
 
     public function destroy(Product $product)
     {
+        if ($product->image && ! str_starts_with($product->image, 'images/')) {
+            Storage::disk(config('filesystems.media_disk', 'public'))->delete($product->image);
+        }
         $product->delete();
 
-        return redirect()->route('products.index')->with('success', 'Product deleted');
+        return redirect()->route('products.index')->with('success', 'Produk berhasil dihapus.');
     }
 }

@@ -136,12 +136,16 @@
         <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Grafik Penjualan</p>
-                <h3 class="text-lg font-black text-slate-900">Tren Pendapatan &amp; Volume Invoice</h3>
+                <h3 class="text-lg font-black text-slate-900">Tren Tagihan, Omzet Lunas &amp; Volume Invoice</h3>
             </div>
-            <div class="flex items-center gap-3 text-xs font-semibold">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
                 <div class="flex items-center gap-1.5">
                     <span class="h-3 w-3 rounded bg-[#0B2D6B]"></span>
-                    <span class="text-slate-600">Omzet (Rp)</span>
+                    <span class="text-slate-600">Total Tagihan</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="h-3 w-3 rounded bg-emerald-500"></span>
+                    <span class="text-slate-600">Omzet Lunas</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <span class="h-3 w-3 rounded bg-[#D91B24]"></span>
@@ -156,11 +160,11 @@
 
         <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
             <span>Periode: 6 Bulan Terakhir</span>
-            <span class="font-medium text-[#0B2D6B]">Dihitung real-time dari riwayat invoice</span>
+            <span class="font-medium text-[#0B2D6B]">Dihitung dari tanggal transaksi invoice</span>
         </div>
     </div>
 
-    {{-- Chart 2: Komposisi Kesehatan Stok & Suggest PO --}}
+    {{-- Chart 2: Komposisi Kesehatan Stok --}}
     <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm flex flex-col justify-between">
         <div>
             <div class="flex items-center justify-between">
@@ -182,14 +186,14 @@
             <div class="flex items-center justify-between text-xs font-semibold">
                 <div class="flex items-center gap-2">
                     <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-                    <span class="text-slate-600">Stok Aman (> 1 dus)</span>
+                    <span class="text-slate-600">Stok Aman (&gt; 1 dus)</span>
                 </div>
                 <span class="tabular-nums font-bold text-slate-800">{{ $safeStockCount }} produk</span>
             </div>
             <div class="flex items-center justify-between text-xs font-semibold">
                 <div class="flex items-center gap-2">
                     <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
-                    <span class="text-slate-600">Stok Menipis (≤ isi dus)</span>
+                    <span class="text-slate-600">Stok Menipis (&le; 1 dus)</span>
                 </div>
                 <span class="tabular-nums font-bold text-amber-600">{{ $lowStockCount }} produk</span>
             </div>
@@ -200,6 +204,46 @@
                 </div>
                 <span class="tabular-nums font-bold text-[#D91B24]">{{ $outOfStockCount }} produk</span>
             </div>
+        </div>
+    </div>
+</div>
+
+{{-- ===== GRAFIK STOK VS SUGGEST PO & MARGIN ===== --}}
+<div class="mt-8 grid gap-6 lg:grid-cols-2">
+    {{-- Chart 3: Stok Gudang vs Suggest PO per Kategori --}}
+    <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Inventaris &amp; Pengadaan</p>
+                <h3 class="text-lg font-black text-slate-900">Stok vs Suggest PO per Kategori (Dus)</h3>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-semibold">
+                <div class="flex items-center gap-1.5">
+                    <span class="h-3 w-3 rounded bg-[#0B2D6B]"></span>
+                    <span class="text-slate-600">Stok (Dus)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="h-3 w-3 rounded bg-[#D91B24]"></span>
+                    <span class="text-slate-600">Suggest PO (Dus)</span>
+                </div>
+            </div>
+        </div>
+        <div class="mt-6 relative h-72 w-full">
+            <canvas id="categoryStockPoChart"></canvas>
+        </div>
+    </div>
+
+    {{-- Chart 4: Margin Keuntungan --}}
+    <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Analitik Profit</p>
+                <h3 class="text-lg font-black text-slate-900">Margin Keuntungan 6 Bulan Terakhir</h3>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">Gross margin invoice Lunas</span>
+        </div>
+        <div class="mt-6 relative h-72 w-full">
+            <canvas id="marginTrendChart"></canvas>
         </div>
     </div>
 </div>
@@ -237,16 +281,16 @@
                                 {{ $prod->name }}
                             </a>
                         </td>
-                        <td class="py-3 text-center text-xs font-semibold text-slate-500">
+                        <td class="py-3 text-center text-xs font-semibold text-slate-500 whitespace-nowrap">
                             {{ $prod->size ?: '—' }}
                         </td>
-                        <td class="py-3 text-right font-black tabular-nums {{ $prod->stock <= 0 ? 'text-[#D91B24]' : ($prod->stock <= $prod->box_content ? 'text-amber-600' : 'text-slate-700') }}">
+                        <td class="py-3 text-right font-black tabular-nums whitespace-nowrap {{ $prod->stock <= 0 ? 'text-[#D91B24]' : ($prod->stock <= $prod->box_content ? 'text-amber-600' : 'text-slate-700') }}">
                             {{ number_format($prod->stock) }} pcs
                         </td>
-                        <td class="py-3 text-right text-xs text-slate-500 tabular-nums">
+                        <td class="py-3 text-right text-xs text-slate-500 tabular-nums whitespace-nowrap">
                             {{ $prod->box_content }} pcs/dus
                         </td>
-                        <td class="py-3 text-right">
+                        <td class="py-3 text-right whitespace-nowrap">
                             @if($prod->stock <= 0)
                                 <span class="inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">Habis</span>
                             @elseif($prod->stock <= $prod->box_content)
@@ -336,29 +380,51 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // --- DATA DARI CONTROLLER ---
         const monthLabels = @json($monthLabels);
         const salesData = @json($salesData);
+        const paidSalesData = @json($paidSalesData);
         const invoiceCountData = @json($invoiceCountData);
+        const marginData = @json($marginData);
+
+        const categoryLabels = @json($categoryLabels);
+        const categoryStockBoxes = @json($categoryStockBoxes);
+        const categorySuggestedBoxes = @json($categorySuggestedBoxes);
 
         const safeStockCount = {{ $safeStockCount }};
         const lowStockCount = {{ $lowStockCount }};
         const outOfStockCount = {{ $outOfStockCount }};
+        const totalStockItems = safeStockCount + lowStockCount + outOfStockCount;
+
+        const formatRupiahShort = (value) => {
+            if (value >= 1000000) return 'Rp ' + (value / 1000000).toFixed(1).replace('.0', '') + ' jt';
+            if (value >= 1000) return 'Rp ' + (value / 1000).toFixed(0) + ' rb';
+            return 'Rp ' + value;
+        };
 
         // --- 1. CHART TREN PENJUALAN ---
         const salesCtx = document.getElementById('salesTrendChart');
         if (salesCtx) {
+            const maxSales = Math.max(...salesData, ...paidSalesData, 0);
+            const maxInvoices = Math.max(...invoiceCountData, 0);
+
             new Chart(salesCtx, {
                 type: 'bar',
                 data: {
                     labels: monthLabels,
                     datasets: [
                         {
-                            label: 'Omzet Penjualan (Rp)',
+                            label: 'Total Tagihan (Rp)',
                             data: salesData,
                             backgroundColor: 'rgba(11, 45, 107, 0.85)',
-                            hoverBackgroundColor: 'rgba(11, 45, 107, 1)',
-                            borderRadius: 8,
+                            borderRadius: 6,
+                            yAxisID: 'y',
+                            order: 3
+                        },
+                        {
+                            label: 'Omzet Lunas (Rp)',
+                            data: paidSalesData,
+                            backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                            borderRadius: 6,
                             yAxisID: 'y',
                             order: 2
                         },
@@ -380,24 +446,17 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false,
-                    },
+                    interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: {
-                            display: false
-                        },
+                        legend: { display: false },
                         tooltip: {
                             backgroundColor: '#0B2D6B',
-                            titleFont: { family: 'Plus Jakarta Sans', weight: 'bold' },
-                            bodyFont: { family: 'Plus Jakarta Sans' },
                             padding: 12,
                             cornerRadius: 10,
                             callbacks: {
                                 label: function(context) {
                                     if (context.dataset.yAxisID === 'y') {
-                                        return ' Omzet: Rp ' + new Intl.NumberFormat('id-ID').format(context.raw);
+                                        return ' ' + context.dataset.label + ': Rp ' + new Intl.NumberFormat('id-ID').format(context.raw);
                                     }
                                     return ' Transaksi: ' + context.raw + ' Invoice';
                                 }
@@ -407,33 +466,29 @@
                     scales: {
                         x: {
                             grid: { display: false },
-                            ticks: {
-                                font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 },
-                                color: '#64748b'
-                            }
+                            ticks: { font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }, color: '#64748b' }
                         },
                         y: {
                             type: 'linear',
-                            display: true,
                             position: 'left',
+                            beginAtZero: true,
+                            suggestedMax: maxSales > 0 ? undefined : 1000000,
                             grid: { color: '#f1f5f9' },
                             ticks: {
                                 font: { family: 'Plus Jakarta Sans', size: 10 },
                                 color: '#64748b',
-                                callback: function(value) {
-                                    if (value >= 1000000) return 'Rp ' + (value / 1000000) + ' jt';
-                                    if (value >= 1000) return 'Rp ' + (value / 1000) + ' rb';
-                                    return 'Rp ' + value;
-                                }
+                                callback: formatRupiahShort
                             }
                         },
                         y1: {
                             type: 'linear',
-                            display: true,
                             position: 'right',
+                            beginAtZero: true,
+                            suggestedMax: maxInvoices > 0 ? undefined : 5,
                             grid: { drawOnChartArea: false },
                             ticks: {
                                 precision: 0,
+                                stepSize: 1,
                                 font: { family: 'Plus Jakarta Sans', size: 10 },
                                 color: '#D91B24'
                             }
@@ -449,17 +504,13 @@
             new Chart(stockCtx, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Stok Aman', 'Stok Menipis', 'Stok Habis'],
+                    labels: totalStockItems > 0 ? ['Stok Aman', 'Stok Menipis', 'Stok Habis'] : ['Belum Ada Produk'],
                     datasets: [{
-                        data: [safeStockCount, lowStockCount, outOfStockCount],
-                        backgroundColor: [
-                            '#10B981', // Emerald
-                            '#F59E0B', // Amber
-                            '#D91B24'  // APS Red
-                        ],
+                        data: totalStockItems > 0 ? [safeStockCount, lowStockCount, outOfStockCount] : [1],
+                        backgroundColor: totalStockItems > 0 ? ['#10B981', '#F59E0B', '#D91B24'] : ['#e2e8f0'],
                         borderWidth: 2,
                         borderColor: '#ffffff',
-                        hoverOffset: 6
+                        hoverOffset: totalStockItems > 0 ? 6 : 0
                     }]
                 },
                 options: {
@@ -467,19 +518,129 @@
                     maintainAspectRatio: false,
                     cutout: '72%',
                     plugins: {
-                        legend: {
-                            display: false
-                        },
+                        legend: { display: false },
                         tooltip: {
+                            enabled: totalStockItems > 0,
                             backgroundColor: '#0B2D6B',
-                            titleFont: { family: 'Plus Jakarta Sans', weight: 'bold' },
-                            bodyFont: { family: 'Plus Jakarta Sans' },
                             padding: 10,
                             cornerRadius: 8,
                             callbacks: {
                                 label: function(context) {
-                                    return ' ' + context.label + ': ' + context.raw + ' Produk';
+                                    const pct = totalStockItems > 0 ? Math.round((context.raw / totalStockItems) * 100) : 0;
+                                    return ' ' + context.label + ': ' + context.raw + ' SKU (' + pct + '%)';
                                 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- 3. CHART STOK VS SUGGEST PO PER KATEGORI ---
+        const catPoCtx = document.getElementById('categoryStockPoChart');
+        if (catPoCtx) {
+            const maxCatBox = Math.max(...categoryStockBoxes, ...categorySuggestedBoxes, 0);
+            new Chart(catPoCtx, {
+                type: 'bar',
+                data: {
+                    labels: categoryLabels.length ? categoryLabels : ['Belum ada kategori'],
+                    datasets: [
+                        {
+                            label: 'Stok Gudang (Dus)',
+                            data: categoryLabels.length ? categoryStockBoxes : [0],
+                            backgroundColor: 'rgba(11, 45, 107, 0.85)',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Suggest PO (Dus)',
+                            data: categoryLabels.length ? categorySuggestedBoxes : [0],
+                            backgroundColor: 'rgba(217, 27, 36, 0.85)',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0B2D6B',
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.dataset.label + ': ' + new Intl.NumberFormat('id-ID').format(context.raw) + ' dus';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }, color: '#64748b' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: maxCatBox > 0 ? undefined : 10,
+                            grid: { color: '#f1f5f9' },
+                            ticks: {
+                                precision: 0,
+                                font: { family: 'Plus Jakarta Sans', size: 10 },
+                                color: '#64748b'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- 4. CHART MARGIN KEUNTUNGAN ---
+        const marginCtx = document.getElementById('marginTrendChart');
+        if (marginCtx) {
+            const maxMargin = Math.max(...marginData, 0);
+            new Chart(marginCtx, {
+                type: 'bar',
+                data: {
+                    labels: monthLabels,
+                    datasets: [{
+                        label: 'Margin Kotor',
+                        data: marginData,
+                        backgroundColor: 'rgba(16, 185, 129, 0.82)',
+                        borderColor: '#059669',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0B2D6B',
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: function(context) {
+                                    return ' Margin: Rp ' + new Intl.NumberFormat('id-ID').format(context.raw);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }, color: '#64748b' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: maxMargin > 0 ? undefined : 1000000,
+                            grid: { color: '#f1f5f9' },
+                            ticks: {
+                                font: { family: 'Plus Jakarta Sans', size: 10 },
+                                color: '#64748b',
+                                callback: formatRupiahShort
                             }
                         }
                     }

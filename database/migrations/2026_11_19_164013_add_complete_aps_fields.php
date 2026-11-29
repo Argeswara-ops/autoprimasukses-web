@@ -12,7 +12,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::unprepared('DROP TRIGGER IF EXISTS decrement_product_stock');
+        if (in_array(DB::getDriverName(), ['mysql', 'sqlite'], true)) {
+            DB::unprepared('DROP TRIGGER IF EXISTS decrement_product_stock');
+        }
 
         Schema::table('products', function (Blueprint $table) {
             $table->string('sku', 50)->nullable()->unique()->after('id');

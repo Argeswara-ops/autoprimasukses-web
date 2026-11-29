@@ -36,6 +36,44 @@
                 Informasi Dokumen &amp; Pelanggan
             </h2>
 
+            {{-- Pilih Pelanggan Tersimpan --}}
+            <div class="mb-5 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+                <div class="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+                    <div>
+                        <label for="customer_select" class="text-xs font-black uppercase tracking-wider text-[#0B2D6B]">
+                            Pilih Pelanggan Tersimpan (Bengkel / Toko Cat / Dealer)
+                        </label>
+                        <select id="customer_select" name="customer_id"
+                                class="mt-1.5 w-full rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#0B2D6B] outline-none">
+                            <option value="">-- Pelanggan Baru / Ketik Manual --</option>
+                            @foreach($customers as $cust)
+                                <option value="{{ $cust->id }}"
+                                        data-name="{{ $cust->name }}"
+                                        data-phone="{{ $cust->phone }}"
+                                        data-address="{{ $cust->address }}"
+                                        data-sales="{{ $cust->sales_person }}"
+                                        @selected(old('customer_id', $selectedCustomerId) == $cust->id)>
+                                    {{ $cust->name }} ({{ $cust->type }}){{ $cust->phone ? ' · '.$cust->phone : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div id="save-customer-wrap" class="flex flex-wrap items-center gap-3 pb-1">
+                        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                            <input type="checkbox" name="save_customer" value="1" checked
+                                   class="h-4 w-4 rounded border-slate-300 text-[#0B2D6B] focus:ring-[#0B2D6B]">
+                            Simpan pelanggan baru
+                        </label>
+                        <select name="customer_type"
+                                class="rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none">
+                            @foreach(['Bengkel', 'Toko Cat', 'Dealer', 'Lainnya'] as $t)
+                                <option value="{{ $t }}" @selected(old('customer_type', 'Bengkel') === $t)>{{ $t }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+
             <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {{-- No. Faktur --}}
                 <div>
@@ -179,13 +217,29 @@
                             <dt>Subtotal Barang</dt>
                             <dd id="subtotal" class="tabular-nums font-bold text-slate-800">Rp 0</dd>
                         </div>
-                        <div class="flex items-center justify-between text-slate-600 gap-3">
-                            <dt>Potongan Diskon (Rp)</dt>
-                            <dd>
-                                <input id="discount" type="number" min="0" step="1000" name="discount"
-                                       value="{{ old('discount', 0) }}"
-                                       class="w-32 rounded-lg border border-slate-300 px-3 py-1 text-right text-sm font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
-                            </dd>
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-slate-600 gap-2">
+                                <dt>Potongan Diskon</dt>
+                                <dd class="flex items-center gap-1.5">
+                                    <select id="discount_type" name="discount_type"
+                                            class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-700 outline-none focus:border-[#0B2D6B]">
+                                        <option value="nominal" @selected(old('discount_type', 'nominal') === 'nominal')>Rp</option>
+                                        <option value="percent" @selected(old('discount_type') === 'percent')>%</option>
+                                    </select>
+                                    <input id="discount" type="number" min="0" step="any" name="discount"
+                                           value="{{ old('discount', 0) }}"
+                                           class="w-28 rounded-lg border border-slate-300 px-3 py-1 text-right text-sm font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
+                                </dd>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px]">
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="applyPercentDiscount(0)" class="rounded bg-slate-200/80 px-2 py-0.5 font-bold text-slate-600 hover:bg-slate-300">0%</button>
+                                    <button type="button" onclick="applyPercentDiscount(5)" class="rounded bg-blue-100 px-2 py-0.5 font-bold text-[#0B2D6B] hover:bg-blue-200">5%</button>
+                                    <button type="button" onclick="applyPercentDiscount(10)" class="rounded bg-blue-100 px-2 py-0.5 font-bold text-[#0B2D6B] hover:bg-blue-200">10%</button>
+                                    <button type="button" onclick="applyPercentDiscount(15)" class="rounded bg-blue-100 px-2 py-0.5 font-bold text-[#0B2D6B] hover:bg-blue-200">15%</button>
+                                </div>
+                                <span id="discount-amount-preview" class="font-bold text-[#D91B24] tabular-nums"></span>
+                            </div>
                         </div>
                         <div class="flex justify-between text-slate-600">
                             <dt>Dasar Pengenaan Pajak (DPP)</dt>
@@ -317,10 +371,20 @@
             subtotal += (qty * price);
         });
 
-        const discount = parseFloat(document.getElementById('discount').value) || 0;
+        const rawDiscount = parseFloat(document.getElementById('discount').value) || 0;
+        const discountType = document.getElementById('discount_type')?.value || 'nominal';
+        const discount = discountType === 'percent'
+            ? Math.round(subtotal * Math.min(100, Math.max(0, rawDiscount)) / 100)
+            : Math.min(subtotal, Math.max(0, rawDiscount));
+
         const dpp = Math.max(0, subtotal - discount);
         const tax = Math.round(dpp * 0.11);
         const grand = dpp + tax;
+
+        const discountPreview = document.getElementById('discount-amount-preview');
+        if (discountPreview) {
+            discountPreview.textContent = discount > 0 ? `- Rp ${discount.toLocaleString('id-ID')}` : '';
+        }
 
         document.getElementById('subtotal').innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
         document.getElementById('dpp-display').innerText = `Rp ${dpp.toLocaleString('id-ID')}`;
@@ -328,8 +392,49 @@
         document.getElementById('grand-total').innerText = `Rp ${grand.toLocaleString('id-ID')}`;
     }
 
+    function applyPercentDiscount(pct) {
+        const typeEl = document.getElementById('discount_type');
+        const inputEl = document.getElementById('discount');
+        if (typeEl && inputEl) {
+            typeEl.value = 'percent';
+            inputEl.value = pct;
+            calcTotals();
+        }
+    }
+
     document.getElementById('add-row').addEventListener('click', addRow);
     document.getElementById('discount').addEventListener('input', calcTotals);
+    document.getElementById('discount_type')?.addEventListener('change', calcTotals);
+
+    const customerSelect = document.getElementById('customer_select');
+    const saveCustomerWrap = document.getElementById('save-customer-wrap');
+
+    function applySelectedCustomer(isInitial = false) {
+        if (!customerSelect) return;
+        const opt = customerSelect.selectedOptions[0];
+        const hasCustomer = customerSelect.value !== '';
+
+        if (saveCustomerWrap) {
+            saveCustomerWrap.classList.toggle('hidden', hasCustomer);
+        }
+
+        if (hasCustomer && opt) {
+            document.getElementById('customer_name').value = opt.dataset.name || '';
+            document.getElementById('customer_phone').value = opt.dataset.phone || '';
+            document.getElementById('customer_address').value = opt.dataset.address || '';
+            document.getElementById('sales_person').value = opt.dataset.sales || '';
+        } else if (!isInitial) {
+            document.getElementById('customer_name').value = '';
+            document.getElementById('customer_phone').value = '';
+            document.getElementById('customer_address').value = '';
+            document.getElementById('sales_person').value = '';
+        }
+    }
+
+    customerSelect?.addEventListener('change', () => applySelectedCustomer(false));
+    if (customerSelect && customerSelect.value !== '') {
+        applySelectedCustomer(true);
+    }
 
     // Tambah 1 baris pertama saat halaman siap
     addRow();

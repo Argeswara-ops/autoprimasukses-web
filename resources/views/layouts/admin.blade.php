@@ -34,7 +34,7 @@
             </a>
 
             {{-- Navigation Menu --}}
-            <nav class="flex-1 space-y-1.5 px-4 py-6 overflow-y-auto">
+            <nav class="admin-sidebar-scroll flex-1 space-y-1.5 px-4 py-6 overflow-y-auto">
                 <p class="px-3 pb-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-300/80">Menu Utama</p>
 
                 {{-- Dashboard --}}
@@ -64,6 +64,15 @@
                     <span>Faktur &amp; Invoice</span>
                 </a>
 
+                {{-- Pelanggan / Bengkel --}}
+                <a href="{{ route('customers.index') }}"
+                   class="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold transition {{ request()->routeIs('customers.*') ? 'bg-white text-[#0B2D6B] shadow-md shadow-black/10' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="h-5 w-5 shrink-0 transition {{ request()->routeIs('customers.*') ? 'text-[#0B2D6B]' : 'text-blue-200 group-hover:text-white' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>Pelanggan / Bengkel</span>
+                </a>
+
                 {{-- Suggest PO Jatim --}}
                 <a href="{{ route('purchase_orders.index') }}"
                    class="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold transition {{ request()->routeIs('purchase_orders.*') ? 'bg-white text-[#0B2D6B] shadow-md shadow-black/10' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}">
@@ -75,6 +84,24 @@
 
                 <p class="px-3 pt-5 pb-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-300/80">Tampilan Luar</p>
 
+                {{-- Pengaturan Beranda --}}
+                <a href="{{ route('homepage.edit') }}"
+                   class="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold transition {{ request()->routeIs('homepage.*') ? 'bg-white text-[#0B2D6B] shadow-md shadow-black/10' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="h-5 w-5 shrink-0 transition {{ request()->routeIs('homepage.*') ? 'text-[#0B2D6B]' : 'text-blue-200 group-hover:text-white' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                    <span>Pengaturan Beranda</span>
+                </a>
+
+                {{-- Kelola Katalog & Brand --}}
+                <a href="{{ route('catalog_manager.index') }}"
+                   class="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold transition {{ request()->routeIs('catalog_manager.*') ? 'bg-white text-[#0B2D6B] shadow-md shadow-black/10' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="h-5 w-5 shrink-0 transition {{ request()->routeIs('catalog_manager.*') ? 'text-[#0B2D6B]' : 'text-blue-200 group-hover:text-white' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <span>Kelola Katalog &amp; Brand</span>
+                </a>
+
                 {{-- Website Publik --}}
                 <a href="{{ route('catalog') }}" target="_blank"
                    class="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold text-blue-100 hover:bg-white/10 hover:text-white transition">
@@ -83,6 +110,17 @@
                     </svg>
                     <span>Katalog Publik</span>
                 </a>
+
+                @if(auth()->user()?->isSuperAdmin())
+                <p class="px-3 pt-5 pb-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-300/80">Pengaturan Akses</p>
+                <a href="{{ route('admin_users.index') }}"
+                   class="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold transition {{ request()->routeIs('admin_users.*') ? 'bg-white text-[#0B2D6B] shadow-md shadow-black/10' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="h-5 w-5 shrink-0 transition {{ request()->routeIs('admin_users.*') ? 'text-[#0B2D6B]' : 'text-blue-200 group-hover:text-white' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <span>Kelola User Admin</span>
+                </a>
+                @endif
             </nav>
 
             {{-- Sidebar Footer with User Profile and Logout Button with SVG Icon --}}
@@ -96,7 +134,7 @@
                         <p class="text-xs font-bold text-white truncate">{{ auth()->user()->name ?? 'Administrator' }}</p>
                         <div class="flex items-center gap-1.5 mt-0.5">
                             <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                            <p class="text-[10px] font-semibold text-blue-200">Online · Admin</p>
+                            <p class="text-[10px] font-semibold text-blue-200">Online · {{ auth()->user()->role_label ?? 'Admin' }}</p>
                         </div>
                     </div>
                 </div>

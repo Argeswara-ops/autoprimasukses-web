@@ -100,6 +100,25 @@
                        class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B2D6B] outline-none">
             </div>
 
+            <div class="sm:col-span-2 rounded-xl border border-blue-100 bg-blue-50/50 p-4">
+                <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div>
+                        <label for="edit_discount" class="text-xs font-black uppercase tracking-wider text-[#0B2D6B]">Potongan Diskon Faktur</label>
+                        <p class="text-[11px] text-slate-500">Subtotal barang: <strong>Rp {{ number_format($invoice->subtotal, 0, ',', '.') }}</strong> (DPP &amp; PPN 11% otomatis dihitung ulang).</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select name="discount_type"
+                                class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-[#0B2D6B]">
+                            <option value="nominal" @selected(old('discount_type', 'nominal') === 'nominal')>Rp (Nominal)</option>
+                            <option value="percent" @selected(old('discount_type') === 'percent')>% (Persen)</option>
+                        </select>
+                        <input id="edit_discount" type="number" min="0" step="any" name="discount"
+                               value="{{ old('discount', (float) $invoice->discount) }}"
+                               class="w-36 rounded-xl border border-slate-300 bg-white px-3 py-2 text-right text-sm font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
+                    </div>
+                </div>
+            </div>
+
             <div class="sm:col-span-2">
                 <label for="notes" class="text-xs font-black uppercase tracking-wider text-slate-700">Catatan</label>
                 <input id="notes" type="text" name="notes"

@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Brand;
+use App\Models\HomepageSetting;
 use App\Models\Product;
+use App\Services\HuberKnowledgeService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -10,6 +13,7 @@ class PublicController extends Controller
 {
     public function home(): View
     {
+        $setting = HomepageSetting::current();
         $products = Product::query()
             ->orderBy('brand')
             ->orderBy('category')
@@ -26,15 +30,20 @@ class PublicController extends Controller
                         ->values());
             });
 
-        return view('public.home', compact('catalog'));
+        return view('public.home', compact('catalog', 'setting'));
     }
 
     public function catalog(Request $request): View
     {
+        $setting = HomepageSetting::current();
         $category = $request->string('category')->trim()->toString();
+        $brand = $request->string('brand')->trim()->toString();
         $search = $request->string('search')->trim()->toString();
 
+        $brands = Brand::orderBy('name')->get();
+
         $products = Product::query()
+            ->when($brand !== '', fn ($query) => $query->where('brand', $brand))
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', "%{$search}%")
@@ -43,6 +52,7 @@ class PublicController extends Controller
                         ->orWhere('brand', 'like', "%{$search}%");
                 });
             })
+            ->orderBy('brand')
             ->orderBy('category')
             ->orderBy('name')
             ->get();
@@ -61,6 +71,26 @@ class PublicController extends Controller
                     ->unique(fn (Product $product): string => $product->size.'|'.$product->name)
                     ->values()));
 
-        return view('public.catalog', compact('catalog', 'category', 'search'));
+        return view('public.catalog', compact('catalog', 'category', 'brand', 'brands', 'search', 'setting'));
+    }
+
+    public function showProduct(Product $product): View
+    {
+        $setting = HomepageSetting::current();
+
+        $variants = Product::query()
+            ->where('brand', $product->brand)
+            ->orderBy('size')
+            ->get()
+            ->filter(fn (Product $item): bool => $item->catalog_series === $product->catalog_series)
+            ->values();
+
+        if ($variants->isEmpty()) {
+            $variants = collect([$product]);
+        }
+
+        $huberGuide = HuberKnowledgeService::analyze($product);
+
+        return view('public.catalog_show', compact('product', 'variants', 'setting', 'huberGuide'));
     }
 }

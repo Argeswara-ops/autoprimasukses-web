@@ -21,8 +21,8 @@
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
-                    <tr class="text-left text-xs font-black uppercase tracking-wide text-slate-500">
-                        <th class="px-5 py-3">No. PO / Produk</th>
+                    <tr class="text-left text-xs font-black uppercase tracking-wide text-slate-500 whitespace-nowrap">
+                        <th class="px-5 py-3 min-w-[220px]">No. PO / Produk</th>
                         <th class="px-5 py-3 text-right">Stok Saat Ini</th>
                         <th class="px-5 py-3 text-right">Avg Penjualan</th>
                         <th class="px-5 py-3 text-right">Isi/Dus</th>
@@ -33,36 +33,36 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($orders as $order)
-                    <tr class="text-sm text-slate-700 hover:bg-slate-50/70 transition">
+                    <tr class="text-sm text-slate-700 hover:bg-slate-50/70 transition align-middle">
                         <td class="px-5 py-4">
                             <p class="font-black text-slate-900">{{ $order->po_number }}</p>
                             <p class="mt-0.5 text-xs text-slate-500">{{ $order->product->name ?? '—' }}</p>
                             @if($order->product->size ?? null)
-                                <span class="mt-1 inline-block rounded-full bg-blue-50 px-2 py-0.5 text-xs font-bold text-[#0B2D6B]">{{ $order->product->size }}</span>
+                                <span class="mt-1 inline-block rounded-full bg-blue-50 px-2 py-0.5 text-xs font-bold text-[#0B2D6B] whitespace-nowrap">{{ $order->product->size }}</span>
                             @endif
                         </td>
-                        <td class="tabular-nums px-5 py-4 text-right">
+                        <td class="tabular-nums px-5 py-4 text-right whitespace-nowrap">
                             <span class="font-bold {{ ($order->current_stock ?? 0) <= ($order->product->box_content ?? 999) ? 'text-[#D91B24]' : 'text-slate-700' }}">
                                 {{ number_format($order->current_stock ?? 0) }}
                             </span>
                             <span class="text-slate-400"> pcs</span>
                         </td>
-                        <td class="tabular-nums px-5 py-4 text-right">
+                        <td class="tabular-nums px-5 py-4 text-right whitespace-nowrap">
                             {{ number_format($order->avg_monthly_sales ?? $order->average_monthly_sales ?? 0) }}
                             <span class="text-slate-400 text-xs"> unit/bln</span>
                         </td>
-                        <td class="tabular-nums px-5 py-4 text-right text-slate-600">
+                        <td class="tabular-nums px-5 py-4 text-right whitespace-nowrap text-slate-600">
                             {{ $order->product->box_content ?? '—' }}
                         </td>
-                        <td class="px-5 py-4 text-right">
-                            <span class="tabular-nums rounded-full bg-blue-50 px-3 py-1 text-sm font-black text-[#0B2D6B]">
+                        <td class="px-5 py-4 text-right whitespace-nowrap">
+                            <span class="inline-flex items-center tabular-nums rounded-full bg-blue-50 px-3 py-1 text-sm font-black text-[#0B2D6B]">
                                 {{ number_format($order->suggest_po_box ?? $order->suggested_boxes ?? 0) }} dus
                             </span>
                         </td>
-                        <td class="tabular-nums px-5 py-4 text-right font-black text-[#0B2D6B]">
+                        <td class="tabular-nums px-5 py-4 text-right whitespace-nowrap font-black text-[#0B2D6B]">
                             Rp {{ number_format($order->total_amount ?? $order->total_estimated_cost ?? 0, 0, ',', '.') }}
                         </td>
-                        <td class="px-5 py-4">
+                        <td class="px-5 py-4 whitespace-nowrap">
                             <form method="POST" action="{{ route('purchase_orders.status', $order) }}">
                                 @csrf @method('PATCH')
                                 <select name="status" onchange="this.form.submit()"

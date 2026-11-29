@@ -19,18 +19,22 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // MySQL trigger to decrement stock after insert
-        DB::unprepared(
-            'CREATE TRIGGER decrement_product_stock AFTER INSERT ON invoice_items FOR EACH ROW 
-            BEGIN 
-                UPDATE products SET stock = stock - NEW.quantity WHERE id = NEW.product_id; 
-            END;'
-        );
+        if (in_array(DB::getDriverName(), ['mysql', 'sqlite'], true)) {
+            // MySQL/SQLite trigger to decrement stock after insert
+            DB::unprepared(
+                'CREATE TRIGGER decrement_product_stock AFTER INSERT ON invoice_items FOR EACH ROW 
+                BEGIN 
+                    UPDATE products SET stock = stock - NEW.quantity WHERE id = NEW.product_id; 
+                END;'
+            );
+        }
     }
 
     public function down(): void
     {
-        DB::unprepared('DROP TRIGGER IF EXISTS decrement_product_stock');
+        if (in_array(DB::getDriverName(), ['mysql', 'sqlite'], true)) {
+            DB::unprepared('DROP TRIGGER IF EXISTS decrement_product_stock');
+        }
         Schema::dropIfExists('invoice_items');
     }
 };

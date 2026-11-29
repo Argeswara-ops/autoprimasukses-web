@@ -1,85 +1,42 @@
 <?php
 
+use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\CatalogManagerController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomepageSettingController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SuggestPoController;
-use App\Models\Invoice;
-use App\Models\Product;
-use App\Models\PurchaseOrder;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/katalog', [PublicController::class, 'catalog'])->name('catalog');
+Route::get('/katalog/{product}', [PublicController::class, 'showProduct'])->name('catalog.show');
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', function () {
-        $productCount = Product::count();
-        $lowStockCount = Product::whereColumn('stock', '<=', 'box_content')->where('stock', '>', 0)->count();
-        $outOfStockCount = Product::where('stock', '<=', 0)->count();
-        $safeStockCount = max(0, $productCount - $lowStockCount - $outOfStockCount);
+Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 
-        $invoiceCount = Invoice::count();
-        $unpaidCount = Invoice::where('status', '!=', 'Lunas')->count();
-        $paidCount = Invoice::where('status', 'Lunas')->count();
-        $totalRevenue = Invoice::where('status', 'Lunas')->sum('grand_total');
+Route::middleware(['auth', \App\Http\Middleware\EnsureApprovedAdmin::class])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-        $poCount = PurchaseOrder::count();
-        $totalPoCost = PurchaseOrder::sum('total_estimated_cost');
+    Route::get('/homepage-settings', [HomepageSettingController::class, 'edit'])->name('homepage.edit');
+    Route::put('/homepage-settings', [HomepageSettingController::class, 'update'])->name('homepage.update');
 
-        // Tren Penjualan 6 Bulan Terakhir
-        $monthLabels = [];
-        $salesData = [];
-        $invoiceCountData = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
-            $monthLabels[] = $date->translatedFormat('M Y');
-
-            $monthInvoices = Invoice::whereYear('invoice_date', $date->year)
-                ->whereMonth('invoice_date', $date->month);
-
-            $salesData[] = (float) $monthInvoices->sum('grand_total');
-            $invoiceCountData[] = (int) $monthInvoices->count();
-        }
-
-        // Produk Kritis / Stok Terendah
-        $criticalProducts = Product::orderBy('stock', 'asc')->take(5)->get();
-
-        // Ringkasan Rekomendasi PO Terakhir
-        $recentPos = PurchaseOrder::with('product')->latest()->take(5)->get();
-
-        // Distribusi Kategori Produk
-        $categories = Product::select('category', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
-            ->whereNotNull('category')
-            ->groupBy('category')
-            ->orderByDesc('total')
-            ->take(5)
-            ->get();
-
-        return view('dashboard', compact(
-            'productCount',
-            'lowStockCount',
-            'outOfStockCount',
-            'safeStockCount',
-            'invoiceCount',
-            'unpaidCount',
-            'paidCount',
-            'totalRevenue',
-            'poCount',
-            'totalPoCost',
-            'monthLabels',
-            'salesData',
-            'invoiceCountData',
-            'criticalProducts',
-            'recentPos',
-            'categories'
-        ));
-    })->name('dashboard');
+    Route::get('/catalog-manager', [CatalogManagerController::class, 'index'])->name('catalog_manager.index');
+    Route::post('/catalog-manager/brands', [CatalogManagerController::class, 'storeBrand'])->name('catalog_manager.brands.store');
+    Route::put('/catalog-manager/brands/{brand}', [CatalogManagerController::class, 'updateBrand'])->name('catalog_manager.brands.update');
+    Route::delete('/catalog-manager/brands/{brand}', [CatalogManagerController::class, 'destroyBrand'])->name('catalog_manager.brands.destroy');
+    Route::patch('/catalog-manager/products/{product}/image', [CatalogManagerController::class, 'updateProductImage'])->name('catalog_manager.products.image');
 
     Route::resource('products', ProductController::class);
+    Route::resource('customers', CustomerController::class);
     Route::resource('invoices', InvoiceController::class);
     Route::get('invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+    Route::get('invoices/{invoice}/receipt', [InvoiceController::class, 'receipt'])->name('invoices.receipt');
     Route::get('invoices/{invoice}/delivery-order', [InvoiceController::class, 'deliveryOrder'])->name('invoices.delivery_order');
     Route::patch('invoices/{invoice}/pay', [InvoiceController::class, 'markAsPaid'])->name('invoices.pay');
 
@@ -91,6 +48,15 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::middleware([\App\Http\Middleware\EnsureSuperAdmin::class])->group(function () {
+        Route::resource('admin-users', AdminUserController::class)
+            ->parameters(['admin-users' => 'adminUser'])
+            ->names('admin_users')
+            ->except(['show']);
+        Route::patch('admin-users/{adminUser}/approve', [AdminUserController::class, 'approve'])->name('admin_users.approve');
+        Route::patch('admin-users/{adminUser}/reject', [AdminUserController::class, 'reject'])->name('admin_users.reject');
+    });
 });
 
 require __DIR__.'/auth.php';

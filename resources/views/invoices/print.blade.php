@@ -68,6 +68,10 @@
 <body>
 
     <div class="no-print">
+        <a href="{{ route('invoices.receipt', $invoice) }}"
+           style="display:inline-block;margin-right:8px;background:#f8fafc;color:#0B2D6B;border:1px solid #cbd5e1;padding:8px 14px;font-weight:700;font-size:12px;border-radius:8px;text-decoration:none;">
+            Mode Struk Thermal (58mm/80mm)
+        </a>
         <button class="btn-print" onclick="window.print()">
             Cetak Faktur (Print / PDF)
         </button>

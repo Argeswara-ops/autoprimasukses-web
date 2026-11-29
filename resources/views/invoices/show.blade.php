@@ -54,6 +54,15 @@
                 Surat Jalan (DO)
             </a>
 
+            {{-- Print Thermal Receipt --}}
+            <a href="{{ route('invoices.receipt', $invoice) }}" target="_blank"
+               class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-black text-amber-800 hover:bg-amber-100 shadow-sm transition">
+                <svg class="h-3.5 w-3.5 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Cetak Struk (Thermal)
+            </a>
+
             {{-- Print Commercial Invoice --}}
             <a href="{{ route('invoices.print', $invoice) }}" target="_blank"
                class="inline-flex items-center gap-1.5 rounded-xl bg-[#0B2D6B] px-4 py-2 text-xs font-black text-white hover:bg-[#09245a] shadow-sm transition">

@@ -8,81 +8,69 @@
     <div class="absolute bottom-0 right-0 h-32 w-32 rounded-tl-full bg-[#D91B24]/90 pointer-events-none"></div>
     <div class="relative grid items-center gap-10 lg:grid-cols-[1.4fr_0.6fr]">
         <div>
-            <p class="text-xs font-bold uppercase tracking-[0.32em] text-blue-200">A Trusted Trading &amp; Business Development Company</p>
+            <p class="text-xs font-bold uppercase tracking-[0.32em] text-blue-200">{{ $setting->hero_badge }}</p>
             <h1 class="mt-5 max-w-4xl text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
-                CONNECTING BUSINESS, <span class="text-[#F35B61]">CREATING VALUE.</span>
+                {{ $setting->hero_title }} <span class="text-[#F35B61]">{{ $setting->hero_title_highlight }}</span>
             </h1>
             <p class="mt-6 max-w-2xl text-lg leading-8 text-blue-100">
-                PT Auto Prima Sukses bukan hanya menjalankan aktivitas jual beli, tetapi juga menghubungkan peluang usaha,
-                mengembangkan pasar, dan membangun kemitraan strategis yang saling menguntungkan.
+                {{ $setting->hero_description }}
             </p>
             <div class="mt-8 flex flex-wrap gap-3">
                 <a href="{{ route('catalog') }}"
                    class="rounded-xl bg-white px-5 py-3 text-sm font-black text-[#0B2D6B] shadow-lg hover:bg-blue-50 transition">
-                    Lihat Katalog Produk
+                    {{ $setting->hero_primary_cta_text }}
                 </a>
-                <a href="mailto:info@autoprimasukses.my.id"
+                <a href="mailto:{{ $setting->contact_email }}"
                    class="rounded-xl border border-white/30 px-5 py-3 text-sm font-black text-white hover:bg-white/10 transition">
-                    Hubungi Kami
+                    {{ $setting->hero_secondary_cta_text }}
                 </a>
             </div>
         </div>
         <div class="rounded-[2rem] border border-white/20 bg-white p-6 text-center shadow-xl">
-            <img src="{{ asset('images/logo-aps.jpeg') }}" alt="Logo PT Auto Prima Sukses" class="mx-auto max-h-48 w-full object-contain">
+            <img src="{{ $setting->hero_image_url }}" alt="Logo PT Auto Prima Sukses" class="mx-auto max-h-48 w-full object-contain">
         </div>
     </div>
 </section>
 
 {{-- ===== KEUNGGULAN ===== --}}
 <section class="mt-10 grid gap-4 sm:grid-cols-3">
+    @php
+        $highlightIcons = [
+            '<path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />',
+            '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />',
+            '<path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />',
+        ];
+    @endphp
+    @foreach($setting->highlights as $idx => $highlight)
     <div class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md hover:border-blue-200 transition">
         <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#0B2D6B] transition group-hover:bg-[#0B2D6B] group-hover:text-white">
             <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                {!! $highlightIcons[$idx % 3] !!}
             </svg>
         </div>
-        <h3 class="mt-4 font-black text-[#0B2D6B]">Distributor Resmi</h3>
-        <p class="mt-2 text-sm leading-6 text-slate-500">Produk cat & pelapis otomotif berkualitas tinggi langsung dari pabrik terpercaya.</p>
+        <h3 class="mt-4 font-black text-[#0B2D6B]">{{ $highlight['title'] ?? '' }}</h3>
+        <p class="mt-2 text-sm leading-6 text-slate-500">{{ $highlight['description'] ?? '' }}</p>
     </div>
-
-    <div class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md hover:border-blue-200 transition">
-        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#0B2D6B] transition group-hover:bg-[#0B2D6B] group-hover:text-white">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-        </div>
-        <h3 class="mt-4 font-black text-[#0B2D6B]">Kemitraan Strategis</h3>
-        <p class="mt-2 text-sm leading-6 text-slate-500">Jaringan mitra dealer, bengkel, dan toko cat di seluruh Jawa Timur dan sekitarnya.</p>
-    </div>
-
-    <div class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md hover:border-blue-200 transition">
-        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#0B2D6B] transition group-hover:bg-[#0B2D6B] group-hover:text-white">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
-            </svg>
-        </div>
-        <h3 class="mt-4 font-black text-[#0B2D6B]">Pengiriman Terpercaya</h3>
-        <p class="mt-2 text-sm leading-6 text-slate-500">Sistem logistik yang andal dengan ketersediaan stok yang terjaga dan pengiriman tepat waktu.</p>
-    </div>
+    @endforeach
 </section>
 
 {{-- ===== FILOSOFI & VISI ===== --}}
 <section id="filosofi" class="mt-12 grid gap-6 lg:grid-cols-[0.9fr_1.1fr] scroll-mt-20">
     <article class="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm hover:shadow-md hover:border-blue-100 transition">
-        <p class="text-xs font-black uppercase tracking-[0.25em] text-[#D91B24]">Filosofi Perusahaan</p>
+        <p class="text-xs font-black uppercase tracking-[0.25em] text-[#D91B24]">{{ $setting->philosophy_label }}</p>
         <blockquote class="mt-5 text-2xl font-black leading-snug text-[#0B2D6B]">
-            Menghubungkan peluang, membangun kemitraan terpercaya, dan menciptakan nilai yang berkelanjutan.
+            {{ $setting->philosophy_quote }}
         </blockquote>
+        @if($setting->philosophy_subquote)
         <p class="mt-4 font-semibold text-slate-500 italic">
-            "We connect opportunities, build trusted partnerships, and create sustainable value."
+            {{ $setting->philosophy_subquote }}
         </p>
+        @endif
     </article>
     <article class="rounded-[2rem] bg-[#D91B24] p-8 text-white shadow-xl hover:shadow-2xl hover:scale-[1.01] transition">
-        <p class="text-xs font-black uppercase tracking-[0.25em] text-red-100">Visi Perusahaan</p>
+        <p class="text-xs font-black uppercase tracking-[0.25em] text-red-100">{{ $setting->vision_label }}</p>
         <h2 class="mt-5 text-2xl font-black leading-snug">
-            Menjadi perusahaan perdagangan yang terpercaya, profesional, dan berdaya saing tinggi dengan membangun
-            jaringan bisnis yang luas serta menciptakan nilai tambah dan pertumbuhan berkelanjutan bagi seluruh mitra usaha.
+            {{ $setting->vision_text }}
         </h2>
     </article>
 </section>
@@ -90,23 +78,18 @@
 {{-- ===== MISI ===== --}}
 <section class="mt-12">
     <div class="mb-7 text-center">
-        <p class="text-xs font-black uppercase tracking-[0.25em] text-[#D91B24]">Misi Perusahaan</p>
-        <h2 class="mt-3 text-3xl font-black text-[#0B2D6B]">Komitmen dalam aktivitas perdagangan</h2>
-        <p class="mt-2 text-slate-500 max-w-xl mx-auto">Enam langkah konkret yang menjadi panduan operasional PT Auto Prima Sukses setiap harinya.</p>
+        <p class="text-xs font-black uppercase tracking-[0.25em] text-[#D91B24]">{{ $setting->mission_label }}</p>
+        <h2 class="mt-3 text-3xl font-black text-[#0B2D6B]">{{ $setting->mission_title }}</h2>
+        @if($setting->mission_subtitle)
+        <p class="mt-2 text-slate-500 max-w-xl mx-auto">{{ $setting->mission_subtitle }}</p>
+        @endif
     </div>
     <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        @foreach([
-            ['01','Membangun Kemitraan Strategis','Mengembangkan hubungan bisnis yang kuat dan saling menguntungkan dengan supplier, distributor, pelanggan, dan mitra usaha.'],
-            ['02','Mengutamakan Kepercayaan & Integritas','Menjalankan setiap aktivitas perdagangan secara jujur, transparan, profesional, dan bertanggung jawab.'],
-            ['03','Menciptakan Nilai Tambah','Memberikan produk, layanan, dan solusi perdagangan yang berkualitas serta kompetitif.'],
-            ['04','Mengembangkan Jaringan Perdagangan','Memperluas jangkauan pasar dan peluang bisnis di tingkat regional, nasional, maupun internasional.'],
-            ['05','Mendorong Pertumbuhan Berkelanjutan','Membangun perusahaan yang sehat, produktif, inovatif, dan memberikan keuntungan bagi seluruh pemangku kepentingan.'],
-            ['06','Membangun Sumber Daya Manusia Berkualitas','Mengembangkan tim yang kompeten, berintegritas, berorientasi pada hasil, dan menjunjung tinggi kerja sama.'],
-        ] as $mission)
+        @foreach($setting->missions as $mission)
         <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:border-[#0B2D6B] hover:shadow-md transition cursor-default">
-            <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#D91B24] text-sm font-black text-white">{{ $mission[0] }}</span>
-            <h3 class="mt-4 text-base font-black text-[#0B2D6B] group-hover:text-[#D91B24] transition">{{ $mission[1] }}</h3>
-            <p class="mt-3 text-sm leading-7 text-slate-600">{{ $mission[2] }}</p>
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#D91B24] text-sm font-black text-white">{{ $mission['number'] ?? '01' }}</span>
+            <h3 class="mt-4 text-base font-black text-[#0B2D6B] group-hover:text-[#D91B24] transition">{{ $mission['title'] ?? '' }}</h3>
+            <p class="mt-3 text-sm leading-7 text-slate-600">{{ $mission['description'] ?? '' }}</p>
         </article>
         @endforeach
     </div>
@@ -115,82 +98,49 @@
 {{-- ===== CORE VALUES ===== --}}
 <section id="nilai" class="mt-12 rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm scroll-mt-20">
     <div class="mb-7 text-center">
-        <p class="text-xs font-black uppercase tracking-[0.25em] text-[#D91B24]">Nilai-Nilai Perusahaan</p>
-        <h2 class="mt-3 text-3xl font-black text-[#0B2D6B]">Five Core Values</h2>
-        <p class="mt-2 text-slate-500 max-w-lg mx-auto">Lima nilai inti yang mendasari setiap keputusan dan tindakan PT Auto Prima Sukses.</p>
+        <p class="text-xs font-black uppercase tracking-[0.25em] text-[#D91B24]">{{ $setting->values_label }}</p>
+        <h2 class="mt-3 text-3xl font-black text-[#0B2D6B]">{{ $setting->values_title }}</h2>
+        @if($setting->values_subtitle)
+        <p class="mt-2 text-slate-500 max-w-lg mx-auto">{{ $setting->values_subtitle }}</p>
+        @endif
     </div>
+    @php
+        $valueIcons = [
+            '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />',
+            '<path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />',
+            '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />',
+            '<path stroke-linecap="round" stroke-linejoin="round" d="M5 3h14a1 1 0 011 1v3a5 5 0 01-5 5h-1a5 5 0 01-5-5V4a1 1 0 011-1z" /><path stroke-linecap="round" stroke-linejoin="round" d="M4 6H2a1 1 0 00-1 1v1a4 4 0 004 4h1M20 6h2a1 1 0 011 1v1a4 4 0 01-4 4h-1M12 12v5m-4 4h8" />',
+            '<path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />',
+        ];
+    @endphp
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {{-- TRUST --}}
+        @foreach($setting->core_values as $idx => $val)
         <article class="group rounded-2xl border border-blue-100 bg-slate-50 px-5 py-6 text-center hover:border-[#0B2D6B] hover:bg-[#0B2D6B] hover:text-white transition cursor-default">
             <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#0B2D6B] transition group-hover:bg-white group-hover:text-[#0B2D6B]">
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    {!! $valueIcons[$idx % 5] !!}
                 </svg>
             </div>
-            <h3 class="mt-4 font-black text-[#0B2D6B] group-hover:text-white transition tracking-widest text-sm uppercase">TRUST</h3>
-            <p class="mt-2 text-xs leading-5 text-slate-500 group-hover:text-blue-200 transition">Kepercayaan adalah fondasi bisnis kami.</p>
+            <h3 class="mt-4 font-black text-[#0B2D6B] group-hover:text-white transition tracking-widest text-sm uppercase">{{ $val['title'] ?? '' }}</h3>
+            <p class="mt-2 text-xs leading-5 text-slate-500 group-hover:text-blue-200 transition">{{ $val['description'] ?? '' }}</p>
         </article>
-
-        {{-- INTEGRITY --}}
-        <article class="group rounded-2xl border border-blue-100 bg-slate-50 px-5 py-6 text-center hover:border-[#0B2D6B] hover:bg-[#0B2D6B] hover:text-white transition cursor-default">
-            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#0B2D6B] transition group-hover:bg-white group-hover:text-[#0B2D6B]">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-                </svg>
-            </div>
-            <h3 class="mt-4 font-black text-[#0B2D6B] group-hover:text-white transition tracking-widest text-sm uppercase">INTEGRITY</h3>
-            <p class="mt-2 text-xs leading-5 text-slate-500 group-hover:text-blue-200 transition">Kejujuran dalam setiap transaksi.</p>
-        </article>
-
-        {{-- PARTNERSHIP --}}
-        <article class="group rounded-2xl border border-blue-100 bg-slate-50 px-5 py-6 text-center hover:border-[#0B2D6B] hover:bg-[#0B2D6B] hover:text-white transition cursor-default">
-            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#0B2D6B] transition group-hover:bg-white group-hover:text-[#0B2D6B]">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-            </div>
-            <h3 class="mt-4 font-black text-[#0B2D6B] group-hover:text-white transition tracking-widest text-sm uppercase">PARTNERSHIP</h3>
-            <p class="mt-2 text-xs leading-5 text-slate-500 group-hover:text-blue-200 transition">Tumbuh dan sukses bersama mitra.</p>
-        </article>
-
-        {{-- EXCELLENCE --}}
-        <article class="group rounded-2xl border border-blue-100 bg-slate-50 px-5 py-6 text-center hover:border-[#0B2D6B] hover:bg-[#0B2D6B] hover:text-white transition cursor-default">
-            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#0B2D6B] transition group-hover:bg-white group-hover:text-[#0B2D6B]">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 3h14a1 1 0 011 1v3a5 5 0 01-5 5h-1a5 5 0 01-5-5V4a1 1 0 011-1z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6H2a1 1 0 00-1 1v1a4 4 0 004 4h1M20 6h2a1 1 0 011 1v1a4 4 0 01-4 4h-1M12 12v5m-4 4h8" />
-                </svg>
-            </div>
-            <h3 class="mt-4 font-black text-[#0B2D6B] group-hover:text-white transition tracking-widest text-sm uppercase">EXCELLENCE</h3>
-            <p class="mt-2 text-xs leading-5 text-slate-500 group-hover:text-blue-200 transition">Mengutamakan kualitas &amp; pelayanan terbaik.</p>
-        </article>
-
-        {{-- GROWTH --}}
-        <article class="group rounded-2xl border border-blue-100 bg-slate-50 px-5 py-6 text-center hover:border-[#0B2D6B] hover:bg-[#0B2D6B] hover:text-white transition cursor-default">
-            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#0B2D6B] transition group-hover:bg-white group-hover:text-[#0B2D6B]">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                </svg>
-            </div>
-            <h3 class="mt-4 font-black text-[#0B2D6B] group-hover:text-white transition tracking-widest text-sm uppercase">GROWTH</h3>
-            <p class="mt-2 text-xs leading-5 text-slate-500 group-hover:text-blue-200 transition">Terus berkembang dan menciptakan peluang.</p>
-        </article>
+        @endforeach
     </div>
 </section>
 
 {{-- ===== CTA KATALOG ===== --}}
 <section class="mt-12 rounded-[2rem] bg-gradient-to-br from-[#0B2D6B] to-blue-800 px-8 py-12 text-white text-center shadow-xl">
-    <p class="text-xs font-black uppercase tracking-[0.3em] text-blue-200">Distribusi & Kemitraan</p>
-    <h2 class="mt-4 text-3xl font-black">Siap Bermitra dengan Kami?</h2>
+    <p class="text-xs font-black uppercase tracking-[0.3em] text-blue-200">{{ $setting->cta_badge }}</p>
+    <h2 class="mt-4 text-3xl font-black">{{ $setting->cta_title }}</h2>
     <p class="mt-4 max-w-xl mx-auto text-blue-100 leading-7">
-        Jelajahi katalog lengkap produk cat & pelapis otomotif Huber yang kami distribusikan, atau hubungi tim kami untuk penawaran khusus distributor dan dealer.
+        {{ $setting->cta_description }}
     </p>
     <div class="mt-8 flex flex-wrap justify-center gap-4">
         <a href="{{ route('catalog') }}"
            class="rounded-xl bg-white px-6 py-3 text-sm font-black text-[#0B2D6B] shadow hover:bg-blue-50 transition">
-            Lihat Katalog Produk →
+            {{ $setting->cta_button_text }}
         </a>
-        <a href="https://wa.me/?text={{ urlencode('Halo PT Auto Prima Sukses, saya ingin mengetahui lebih lanjut tentang kemitraan distribusi.') }}"
+        <a href="{{ $setting->whatsappUrl('Halo PT Auto Prima Sukses, saya ingin mengetahui lebih lanjut tentang kemitraan distribusi.') }}"
            target="_blank" rel="noopener"
            class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-black text-white shadow-lg hover:bg-emerald-700 transition">
             <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
