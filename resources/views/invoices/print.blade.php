@@ -15,7 +15,7 @@
             font-family: Arial, Helvetica, sans-serif;
             font-weight: 400;
             color: #000000;
-            font-size: 12px;
+            font-size: 13px;
             line-height: 1.35;
             background: #e2e8f0;
             padding: 16px;
@@ -61,13 +61,13 @@
             padding: 1px;
             filter: grayscale(100%) contrast(140%);
         }
-        .company-name { font-size: 16px; font-weight: 700; color: #000000; letter-spacing: 0.02em; }
-        .company-sub { font-size: 11px; font-weight: 400; color: #000000; margin-top: 1px; }
+        .company-name { font-size: 17px; font-weight: 700; color: #000000; letter-spacing: 0.02em; }
+        .company-sub { font-size: 12px; font-weight: 400; color: #000000; margin-top: 1px; }
 
         .meta-box { text-align: right; }
-        .doc-title { font-size: 11px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: #000000; }
-        .inv-number { font-size: 16px; font-weight: 700; font-family: Arial, Helvetica, sans-serif; color: #000000; margin: 2px 0; letter-spacing: 0.02em; }
-        .meta-line { font-size: 11px; font-weight: 400; color: #000000; }
+        .doc-title { font-size: 11.5px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: #000000; }
+        .inv-number { font-size: 17px; font-weight: 700; font-family: Arial, Helvetica, sans-serif; color: #000000; margin: 2px 0; letter-spacing: 0.02em; }
+        .meta-line { font-size: 12px; font-weight: 400; color: #000000; }
 
         /* Grid Info */
         .info-grid {
@@ -78,10 +78,10 @@
             padding: 6px 10px;
             margin-bottom: 8px;
         }
-        .info-col p { font-size: 11.5px; font-weight: 400; margin-bottom: 2px; color: #000000; }
+        .info-col p { font-size: 12.5px; font-weight: 400; margin-bottom: 2px; color: #000000; }
         .info-col strong { color: #000000; font-weight: 400; }
         .info-title {
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 400;
             text-transform: uppercase;
             letter-spacing: 0.04em;
@@ -101,7 +101,7 @@
             border-right: 1px solid #000000;
             padding: 5px 7px;
             text-align: left;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 400;
             letter-spacing: 0.03em;
             text-transform: uppercase;
@@ -112,7 +112,7 @@
         table.items-table tbody tr { border-bottom: 1px solid #000000; }
         table.items-table tbody td {
             padding: 5px 7px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 400;
             vertical-align: top;
             border-right: 1px solid #000000;
@@ -122,40 +122,39 @@
         td.right { text-align: right; font-variant-numeric: tabular-nums; font-weight: 400; }
         td.center { text-align: center; }
         .prod-title { font-weight: 400; color: #000000; }
-        .prod-sku { font-size: 10.5px; font-weight: 400; color: #000000; letter-spacing: 0.02em; }
+        .prod-sku { font-size: 11px; font-weight: 400; color: #000000; letter-spacing: 0.02em; }
 
         /* Bottom Grid: Instructions & Totals */
         .bottom-grid {
             display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
+            grid-template-columns: 1.25fr 0.75fr;
             gap: 10px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             align-items: start;
         }
         .bank-box {
             border: 1px solid #000000;
-            padding: 6px 10px;
+            padding: 5px 8px;
             background: #ffffff;
             font-size: 11.5px;
             font-weight: 400;
+            line-height: 1.35;
             color: #000000;
         }
         .bank-box strong { font-weight: 400; }
         .bank-box .bank-title {
             font-weight: 400;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
             color: #000000;
-            margin-bottom: 3px;
+            margin-bottom: 2px;
             text-transform: uppercase;
-            font-size: 10.5px;
-            border-bottom: 1px solid #000000;
-            padding-bottom: 2px;
+            font-size: 11px;
         }
 
         .totals-table { width: 100%; border-collapse: collapse; border: 1px solid #000000; }
         .totals-table td {
-            padding: 4px 8px;
-            font-size: 12px;
+            padding: 5px 8px;
+            font-size: 13px;
             font-weight: 400;
             border-bottom: 1px solid #000000;
             color: #000000;
@@ -164,30 +163,29 @@
         .totals-table tr.grand td {
             background: #ffffff;
             color: #000000;
-            border-top: 1.5px solid #000000;
             font-weight: 700;
-            font-size: 13px;
+            font-size: 14px;
         }
 
         /* Signatures */
         .sig-grid {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
-            gap: 10px;
+            gap: 12px;
             text-align: center;
-            margin-top: 10px;
+            margin-top: 8px;
             page-break-inside: avoid;
         }
         .sig-box {
-            border: 1px solid #000000;
-            padding: 6px 8px;
-            min-height: 64px;
+            border: none;
+            padding: 4px 6px;
+            min-height: 70px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
         }
-        .sig-role { font-size: 10.5px; font-weight: 400; letter-spacing: 0.03em; text-transform: uppercase; color: #000000; }
-        .sig-name { font-size: 11px; font-weight: 400; border-top: 1px solid #000000; padding-top: 3px; margin: 0 6px; color: #000000; }
+        .sig-role { font-size: 11.5px; font-weight: 400; letter-spacing: 0.03em; text-transform: uppercase; color: #000000; }
+        .sig-name { font-size: 12px; font-weight: 400; border-top: 1px solid #000000; padding-top: 3px; margin: 0 8px; color: #000000; }
 
         @media print {
             .no-print { display: none !important; }
@@ -293,38 +291,21 @@
     <!-- Bottom Totals & Payment Info -->
     <div class="bottom-grid">
         <div class="bank-box">
-            <p class="bank-title">Instruksi Pembayaran Transfer Bank:</p>
-            <p>Pembayaran resmi ditujukan ke rekening perusahaan:</p>
-            <p style="margin-top:2px;"><strong>Bank Central Asia (BCA)</strong></p>
-            <p>No. Rekening: <strong style="font-size:12px;">8290-888-999</strong></p>
-            <p>Atas Nama: <strong>PT AUTO PRIMA SUKSES</strong></p>
-            <p style="margin-top:3px; font-size:10.5px;">
-                *Mohon cantumkan no faktur <strong>{{ $invoice->invoice_number }}</strong> saat transfer.
-            </p>
+            <p class="bank-title">Transfer Bank: BCA 8290-888-999</p>
+            <p>a/n PT AUTO PRIMA SUKSES</p>
+            <p>*Cantumkan No. Faktur: {{ $invoice->invoice_number }}</p>
         </div>
 
         <div>
             <table class="totals-table">
-                <tr>
-                    <td>Subtotal</td>
-                    <td class="right">Rp {{ number_format($invoice->subtotal, 0, ',', '.') }}</td>
-                </tr>
                 @if($invoice->discount > 0)
                 <tr>
                     <td>Diskon</td>
                     <td class="right">- Rp {{ number_format($invoice->discount, 0, ',', '.') }}</td>
                 </tr>
                 @endif
-                <tr>
-                    <td>DPP</td>
-                    <td class="right">Rp {{ number_format(max(0, $invoice->subtotal - $invoice->discount), 0, ',', '.') }}</td>
-                </tr>
-                <tr>
-                    <td>PPN (11%)</td>
-                    <td class="right">Rp {{ number_format($invoice->tax_ppn ?: $invoice->tax, 0, ',', '.') }}</td>
-                </tr>
                 <tr class="grand">
-                    <td>TOTAL FAKTUR</td>
+                    <td>TOTAL</td>
                     <td class="right">Rp {{ number_format($invoice->grand_total ?: $invoice->total, 0, ',', '.') }}</td>
                 </tr>
             </table>
