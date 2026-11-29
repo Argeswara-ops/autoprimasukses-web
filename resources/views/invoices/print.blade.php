@@ -273,7 +273,7 @@
         <thead>
             <tr>
                 <th class="center" style="width: 32px;">No</th>
-                <th>Nama Barang &amp; Deskripsi Produk</th>
+                <th>Nama Barang</th>
                 <th class="center" style="width: 70px;">Ukuran</th>
                 <th class="right" style="width: 60px;">Qty</th>
                 <th class="right" style="width: 110px;">Harga</th>
@@ -335,7 +335,7 @@
         </div>
         <div class="sig-box">
             <p class="sig-role">Hormat Kami</p>
-            <p class="sig-name">PT AUTO PRIMA SUKSES</p>
+            <p class="sig-name">PT Auto Prima Sukses</p>
         </div>
     </div>
     </div>
