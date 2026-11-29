@@ -46,7 +46,7 @@
         /* Header */
         .inv-header {
             display: grid;
-            grid-template-columns: 80px 1fr auto;
+            grid-template-columns: 165px 1fr auto;
             align-items: center;
             gap: 10px;
             border-bottom: 2px solid #000000;
@@ -54,8 +54,9 @@
             margin-bottom: 8px;
         }
         .logo-box img {
-            height: 76px;
-            width: 76px;
+            width: 160px;
+            height: auto;
+            display: block;
             object-fit: contain;
             padding: 0;
             filter: grayscale(100%) contrast(150%);
