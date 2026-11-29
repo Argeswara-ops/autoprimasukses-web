@@ -45,24 +45,29 @@
 
         /* Header */
         .inv-header {
-            display: grid;
-            grid-template-columns: 165px 1fr auto;
+            display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             border-bottom: 2px solid #000000;
             padding-bottom: 6px;
             margin-bottom: 8px;
         }
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
         .logo-box img {
-            width: 160px;
+            width: 150px;
             height: auto;
             display: block;
             object-fit: contain;
             padding: 0;
             filter: grayscale(100%) contrast(150%);
         }
-        .company-center { text-align: center; }
-        .company-name { font-size: 17px; font-weight: 700; color: #000000; letter-spacing: 0.02em; }
+        .company-info { text-align: left; }
+        .company-name { font-size: 16px; font-weight: 700; color: #000000; letter-spacing: 0.02em; }
         .company-sub { font-size: 11.5px; font-weight: 400; color: #000000; margin-top: 1px; }
 
         .meta-box { text-align: right; }
@@ -171,8 +176,8 @@
         /* Signatures */
         .sig-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
             text-align: center;
             margin-top: 8px;
             page-break-inside: avoid;
@@ -223,13 +228,15 @@
     <div class="sheet">
     <!-- Header -->
     <div class="inv-header">
-        <div class="logo-box">
-            <img src="{{ asset('images/logo-aps.jpeg') }}" alt="PT APS" onerror="this.style.display='none'">
-        </div>
-        <div class="company-center">
-            <p class="company-name">PT AUTO PRIMA SUKSES</p>
-            <p class="company-sub">Distributor Cat &amp; Pelapis Otomotif Huber</p>
-            <p class="company-sub">Jawa Timur, Indonesia · autoprimasukses.com</p>
+        <div class="brand-left">
+            <div class="logo-box">
+                <img src="{{ asset('images/logo-aps.jpeg') }}" alt="PT APS" onerror="this.style.display='none'">
+            </div>
+            <div class="company-info">
+                <p class="company-name">PT AUTO PRIMA SUKSES</p>
+                <p class="company-sub">Distributor Cat &amp; Pelapis Otomotif Huber</p>
+                <p class="company-sub">Jawa Timur, Indonesia · autoprimasukses.com</p>
+            </div>
         </div>
         <div class="meta-box">
             <p class="doc-title">FAKTUR PENJUALAN</p>
@@ -322,6 +329,10 @@
         <div class="sig-box">
             <p class="sig-role">Penerima</p>
             <p class="sig-name">( {{ $invoice->customer_name }} )</p>
+        </div>
+        <div class="sig-box">
+            <p class="sig-role">Pengirim</p>
+            <p class="sig-name">( .............................. )</p>
         </div>
         <div class="sig-box">
             <p class="sig-role">Hormat Kami</p>
