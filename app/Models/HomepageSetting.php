@@ -65,7 +65,7 @@ class HomepageSetting extends Model
             'hero_primary_cta_text' => 'Lihat Katalog Produk',
             'hero_secondary_cta_text' => 'Hubungi Kami',
             'hero_image' => 'images/logo-aps.jpeg',
-            'contact_email' => 'info@autoprimasukses.my.id',
+            'contact_email' => 'sales@autoprimasukses.com',
             'whatsapp_number' => '',
             'highlights' => [
                 [
@@ -117,7 +117,7 @@ class HomepageSetting extends Model
             'company_name' => 'PT Auto Prima Sukses',
             'company_tagline' => 'Trusted Trading',
             'footer_quote' => '"CONNECTING BUSINESS, CREATING VALUE."',
-            'website_domain' => 'autoprimasukses.my.id',
+            'website_domain' => 'autoprimasukses.com',
             'office_address' => 'Jawa Timur, Indonesia',
             'footer_copyright' => 'PT Auto Prima Sukses. All rights reserved.',
         ];

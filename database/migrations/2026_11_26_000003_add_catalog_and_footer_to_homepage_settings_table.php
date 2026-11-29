@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('company_name')->default('PT Auto Prima Sukses')->after('catalog_description');
             $table->string('company_tagline')->default('Trusted Trading')->after('company_name');
             $table->string('footer_quote')->default('"CONNECTING BUSINESS, CREATING VALUE."')->after('company_tagline');
-            $table->string('website_domain')->default('autoprimasukses.my.id')->after('footer_quote');
+            $table->string('website_domain')->default('autoprimasukses.com')->after('footer_quote');
             $table->string('office_address')->default('Jawa Timur, Indonesia')->after('website_domain');
             $table->string('footer_copyright')->default('PT Auto Prima Sukses. All rights reserved.')->after('office_address');
         });

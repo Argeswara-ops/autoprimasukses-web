@@ -238,7 +238,7 @@
         <div class="divider"></div>
         <div class="center">
             <div>Terima kasih atas kepercayaan Anda</div>
-            <div>autoprimasukses.my.id</div>
+            <div>autoprimasukses.com</div>
         </div>
         <br>
     </div>
@@ -323,7 +323,7 @@
 
             pushBytes(0x1B, 0x61, 0x01);
             pushText('Terima kasih atas kepercayaan Anda');
-            pushText('autoprimasukses.my.id\n\n\n');
+            pushText('autoprimasukses.com\n\n\n');
 
             // Cut paper
             pushBytes(0x1D, 0x56, 0x41, 0x00);

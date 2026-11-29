@@ -167,7 +167,7 @@
                     <div>
                         <h1 class="text-xl font-black text-white">PT AUTO PRIMA SUKSES</h1>
                         <p class="mt-0.5 text-xs text-blue-200">Distributor Resmi Cat &amp; Pelapis Otomotif Huber</p>
-                        <p class="text-[11px] text-blue-300 mt-0.5">Jawa Timur, Indonesia · autoprimasukses.my.id</p>
+                        <p class="text-[11px] text-blue-300 mt-0.5">Jawa Timur, Indonesia · autoprimasukses.com</p>
                     </div>
                 </div>
                 <div class="text-left sm:text-right">

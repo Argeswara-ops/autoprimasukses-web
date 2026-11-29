@@ -84,7 +84,7 @@
             <div>
                 <p class="company-name">PT AUTO PRIMA SUKSES</p>
                 <p class="company-sub">Distributor Cat &amp; Pelapis Otomotif Huber</p>
-                <p class="company-sub">Jawa Timur, Indonesia · autoprimasukses.my.id</p>
+                <p class="company-sub">Jawa Timur, Indonesia · autoprimasukses.com</p>
             </div>
         </div>
         <div class="meta-box">

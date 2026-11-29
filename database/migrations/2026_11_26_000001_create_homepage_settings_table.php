@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('hero_primary_cta_text')->default('Lihat Katalog Produk');
             $table->string('hero_secondary_cta_text')->default('Hubungi Kami');
             $table->string('hero_image')->nullable();
-            $table->string('contact_email')->default('info@autoprimasukses.my.id');
+            $table->string('contact_email')->default('sales@autoprimasukses.com');
             $table->string('whatsapp_number')->nullable();
 
             $table->json('highlights')->nullable();
