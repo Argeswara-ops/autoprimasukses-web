@@ -255,7 +255,6 @@
     @endphp
     <div class="info-grid">
         <div class="info-col">
-            <p class="info-title">Kepada Yth.</p>
             <p>Nama: {{ $invoice->customer_name }}</p>
             <p>Alamat: {{ $invoice->customer_address ?: '—' }}</p>
             <p>Telepon: {{ $invoice->customer_phone ?: '—' }}</p>
