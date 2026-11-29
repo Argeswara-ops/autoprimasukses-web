@@ -5,7 +5,7 @@
     <title>Faktur Penjualan {{ $invoice->invoice_number }} — PT Auto Prima Sukses</title>
     <style>
         @page {
-            size: 210mm 148mm;
+            size: A4 portrait;
             margin: 6mm 8mm;
         }
 
@@ -34,7 +34,8 @@
         .sheet {
             width: 100%;
             max-width: 210mm;
-            min-height: 148mm;
+            min-height: 140mm;
+            max-height: 142mm;
             margin: 0 auto;
             background: #ffffff;
             padding: 6mm 8mm;
@@ -193,6 +194,7 @@
             .sheet {
                 max-width: none;
                 min-height: 0;
+                max-height: 136mm;
                 margin: 0;
                 padding: 0;
                 box-shadow: none;
