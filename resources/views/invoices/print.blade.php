@@ -12,10 +12,11 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: Arial, Helvetica, sans-serif;
+            font-family: Tahoma, Verdana, Arial, sans-serif;
+            font-weight: 400;
             color: #000000;
             font-size: 10.5px;
-            line-height: 1.3;
+            line-height: 1.35;
             background: #e2e8f0;
             padding: 16px;
         }
@@ -60,13 +61,13 @@
             padding: 1px;
             filter: grayscale(100%) contrast(140%);
         }
-        .company-name { font-size: 13px; font-weight: 800; color: #000000; letter-spacing: 0.02em; }
-        .company-sub { font-size: 9.5px; color: #000000; margin-top: 1px; }
+        .company-name { font-size: 13px; font-weight: 700; color: #000000; letter-spacing: 0.03em; }
+        .company-sub { font-size: 9.5px; font-weight: 400; color: #000000; margin-top: 1px; }
 
         .meta-box { text-align: right; }
-        .doc-title { font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #000000; }
-        .inv-number { font-size: 14px; font-weight: 800; font-family: 'Courier New', Courier, monospace; color: #000000; margin: 1px 0; }
-        .meta-line { font-size: 9.5px; color: #000000; }
+        .doc-title { font-size: 9.5px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: #000000; }
+        .inv-number { font-size: 13px; font-weight: 700; font-family: Arial, Helvetica, sans-serif; color: #000000; margin: 1px 0; letter-spacing: 0.02em; }
+        .meta-line { font-size: 9.5px; font-weight: 400; color: #000000; }
 
         /* Grid Info */
         .info-grid {
@@ -77,13 +78,13 @@
             padding: 6px 8px;
             margin-bottom: 8px;
         }
-        .info-col p { font-size: 9.5px; margin-bottom: 1.5px; color: #000000; }
-        .info-col strong { color: #000000; }
+        .info-col p { font-size: 9.5px; font-weight: 400; margin-bottom: 1.5px; color: #000000; }
+        .info-col strong { color: #000000; font-weight: 400; }
         .info-title {
-            font-size: 8.5px;
-            font-weight: 800;
+            font-size: 9px;
+            font-weight: 400;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             color: #000000;
             border-bottom: 1px solid #000000;
             padding-bottom: 2px;
@@ -96,12 +97,13 @@
             background: #ffffff;
             color: #000000;
             border-top: 1px solid #000000;
-            border-bottom: 2px solid #000000;
+            border-bottom: 1.5px solid #000000;
             border-right: 1px solid #000000;
             padding: 4px 6px;
             text-align: left;
             font-size: 9.5px;
-            font-weight: 800;
+            font-weight: 400;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
         }
         table.items-table thead th:last-child { border-right: none; }
@@ -109,17 +111,18 @@
         table.items-table thead th.center { text-align: center; }
         table.items-table tbody tr { border-bottom: 1px solid #000000; }
         table.items-table tbody td {
-            padding: 3.5px 6px;
+            padding: 4px 6px;
             font-size: 10px;
+            font-weight: 400;
             vertical-align: top;
             border-right: 1px solid #000000;
             color: #000000;
         }
         table.items-table tbody td:last-child { border-right: none; }
-        td.right { text-align: right; font-family: 'Courier New', Courier, monospace; font-weight: 700; }
+        td.right { text-align: right; font-variant-numeric: tabular-nums; font-weight: 400; }
         td.center { text-align: center; }
-        .prod-title { font-weight: 700; color: #000000; }
-        .prod-sku { font-size: 8.5px; color: #000000; font-family: 'Courier New', Courier, monospace; }
+        .prod-title { font-weight: 400; color: #000000; }
+        .prod-sku { font-size: 8.5px; font-weight: 400; color: #000000; letter-spacing: 0.02em; }
 
         /* Bottom Grid: Instructions & Totals */
         .bottom-grid {
@@ -134,10 +137,13 @@
             padding: 6px 8px;
             background: #ffffff;
             font-size: 9.5px;
+            font-weight: 400;
             color: #000000;
         }
+        .bank-box strong { font-weight: 400; }
         .bank-box .bank-title {
-            font-weight: 800;
+            font-weight: 400;
+            letter-spacing: 0.04em;
             color: #000000;
             margin-bottom: 2px;
             text-transform: uppercase;
@@ -150,6 +156,7 @@
         .totals-table td {
             padding: 3px 8px;
             font-size: 10px;
+            font-weight: 400;
             border-bottom: 1px solid #000000;
             color: #000000;
         }
@@ -157,8 +164,8 @@
         .totals-table tr.grand td {
             background: #ffffff;
             color: #000000;
-            border-top: 2px solid #000000;
-            font-weight: 800;
+            border-top: 1.5px solid #000000;
+            font-weight: 700;
             font-size: 11px;
         }
 
@@ -179,8 +186,8 @@
             flex-direction: column;
             justify-content: space-between;
         }
-        .sig-role { font-size: 9px; font-weight: 800; text-transform: uppercase; color: #000000; }
-        .sig-name { font-size: 9.5px; font-weight: 700; border-top: 1px solid #000000; padding-top: 2px; margin: 0 6px; color: #000000; }
+        .sig-role { font-size: 9px; font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; color: #000000; }
+        .sig-name { font-size: 9.5px; font-weight: 400; border-top: 1px solid #000000; padding-top: 2px; margin: 0 6px; color: #000000; }
 
         @media print {
             .no-print { display: none !important; }
