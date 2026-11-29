@@ -179,13 +179,13 @@
             grid-template-columns: 1fr 1fr 1fr;
             gap: 16px;
             text-align: center;
-            margin-top: 8px;
+            margin-top: 22px;
             page-break-inside: avoid;
         }
         .sig-box {
             border: none;
             padding: 4px 6px;
-            min-height: 70px;
+            min-height: 92px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
