@@ -123,17 +123,23 @@ class HomepageSetting extends Model
         ];
     }
 
+    protected static ?self $cachedInstance = null;
+
     public static function current(): self
     {
-        $defaults = static::defaults();
-
-        if (! Schema::hasTable('homepage_settings')) {
-            return new self($defaults);
+        if (static::$cachedInstance !== null) {
+            return static::$cachedInstance;
         }
 
-        $setting = static::first();
-        if (! $setting) {
-            return static::create($defaults);
+        $defaults = static::defaults();
+
+        try {
+            $setting = static::first();
+            if (! $setting) {
+                $setting = static::create($defaults);
+            }
+        } catch (\Throwable $e) {
+            return new self($defaults);
         }
 
         foreach (['highlights', 'missions', 'core_values'] as $jsonField) {
@@ -142,7 +148,7 @@ class HomepageSetting extends Model
             }
         }
 
-        return $setting;
+        return static::$cachedInstance = $setting;
     }
 
     public function getHeroImageUrlAttribute(): string
