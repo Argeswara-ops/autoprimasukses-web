@@ -46,7 +46,7 @@
         /* Header */
         .inv-header {
             display: grid;
-            grid-template-columns: 56px 1fr auto;
+            grid-template-columns: 80px 1fr auto;
             align-items: center;
             gap: 10px;
             border-bottom: 2px solid #000000;
@@ -54,12 +54,11 @@
             margin-bottom: 8px;
         }
         .logo-box img {
-            height: 48px;
-            width: 48px;
+            height: 76px;
+            width: 76px;
             object-fit: contain;
-            border: 1px solid #000000;
-            padding: 1px;
-            filter: grayscale(100%) contrast(140%);
+            padding: 0;
+            filter: grayscale(100%) contrast(150%);
         }
         .company-center { text-align: center; }
         .company-name { font-size: 17px; font-weight: 700; color: #000000; letter-spacing: 0.02em; }
