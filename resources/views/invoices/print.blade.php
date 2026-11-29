@@ -45,24 +45,25 @@
 
         /* Header */
         .inv-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
+            display: grid;
+            grid-template-columns: 56px 1fr auto;
+            align-items: center;
+            gap: 10px;
             border-bottom: 2px solid #000000;
             padding-bottom: 6px;
             margin-bottom: 8px;
         }
-        .logo-box { display: flex; align-items: center; gap: 8px; }
         .logo-box img {
-            height: 46px;
-            width: 46px;
+            height: 48px;
+            width: 48px;
             object-fit: contain;
             border: 1px solid #000000;
             padding: 1px;
             filter: grayscale(100%) contrast(140%);
         }
+        .company-center { text-align: center; }
         .company-name { font-size: 17px; font-weight: 700; color: #000000; letter-spacing: 0.02em; }
-        .company-sub { font-size: 12px; font-weight: 400; color: #000000; margin-top: 1px; }
+        .company-sub { font-size: 11.5px; font-weight: 400; color: #000000; margin-top: 1px; }
 
         .meta-box { text-align: right; }
         .doc-title { font-size: 11.5px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: #000000; }
@@ -170,8 +171,8 @@
         /* Signatures */
         .sig-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 12px;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
             text-align: center;
             margin-top: 8px;
             page-break-inside: avoid;
@@ -223,36 +224,40 @@
     <!-- Header -->
     <div class="inv-header">
         <div class="logo-box">
-            <img src="{{ public_path('images/logo-aps.jpeg') }}" alt="PT APS" onerror="this.style.display='none'">
-            <div>
-                <p class="company-name">PT AUTO PRIMA SUKSES</p>
-                <p class="company-sub">Distributor Cat &amp; Pelapis Otomotif Huber</p>
-                <p class="company-sub">Jawa Timur, Indonesia · autoprimasukses.com</p>
-            </div>
+            <img src="{{ asset('images/logo-aps.jpeg') }}" alt="PT APS" onerror="this.style.display='none'">
+        </div>
+        <div class="company-center">
+            <p class="company-name">PT AUTO PRIMA SUKSES</p>
+            <p class="company-sub">Distributor Cat &amp; Pelapis Otomotif Huber</p>
+            <p class="company-sub">Jawa Timur, Indonesia · autoprimasukses.com</p>
         </div>
         <div class="meta-box">
-            <p class="doc-title">FAKTUR PENJUALAN (SALES INVOICE)</p>
+            <p class="doc-title">FAKTUR PENJUALAN</p>
             <p class="inv-number">{{ $invoice->invoice_number }}</p>
-            <p class="meta-line">Tanggal: <strong>{{ optional($invoice->transaction_date ?? $invoice->invoice_date)->format('d F Y') }}</strong></p>
-            <p class="meta-line">Jatuh Tempo: <strong>{{ $invoice->due_date ? $invoice->due_date->format('d F Y') : 'Cash / COD' }}</strong></p>
+            <p class="meta-line">Tanggal: {{ optional($invoice->transaction_date ?? $invoice->invoice_date)->format('d F Y') }}</p>
+            <p class="meta-line">Jatuh Tempo: {{ $invoice->due_date ? $invoice->due_date->format('d F Y') : 'Cash / COD' }}</p>
         </div>
     </div>
 
-    <!-- Customer & Terms Info -->
+    <!-- Customer & Sales Info -->
+    @php
+        $txDate = $invoice->transaction_date ?? $invoice->invoice_date;
+        $topLabel = ($txDate && $invoice->due_date)
+            ? max(0, (int) $txDate->diffInDays($invoice->due_date)) . ' Hari'
+            : 'Cash / COD';
+    @endphp
     <div class="info-grid">
         <div class="info-col">
-            <p class="info-title">Kepada Yth. (Pelanggan / Toko):</p>
-            <p>Nama: <strong>{{ $invoice->customer_name }}</strong></p>
+            <p class="info-title">Kepada Yth.</p>
+            <p>Nama: {{ $invoice->customer_name }}</p>
             <p>Alamat: {{ $invoice->customer_address ?: '—' }}</p>
             <p>Telepon: {{ $invoice->customer_phone ?: '—' }}</p>
         </div>
         <div class="info-col">
-            <p class="info-title">Ketentuan Transaksi:</p>
-            <p>Metode Pembayaran: <strong>{{ $invoice->payment_method ?: 'Transfer Bank' }}</strong></p>
-            <p>Salesman: <strong>{{ $invoice->sales_person ?: 'Direct / Sales Kantor' }}</strong></p>
-            <p>Status: <strong>{{ strtoupper($invoice->status) }}</strong></p>
+            <p>Salesman: {{ $invoice->sales_person ?: 'Direct / Sales Kantor' }}</p>
+            <p>TOP: {{ $topLabel }}</p>
             @if($invoice->notes)
-            <p>Catatan: <em>{{ $invoice->notes }}</em></p>
+            <p>Catatan: {{ $invoice->notes }}</p>
             @endif
         </div>
     </div>
@@ -315,12 +320,8 @@
     <!-- Signatures -->
     <div class="sig-grid">
         <div class="sig-box">
-            <p class="sig-role">Penerima / Toko</p>
+            <p class="sig-role">Penerima</p>
             <p class="sig-name">( {{ $invoice->customer_name }} )</p>
-        </div>
-        <div class="sig-box">
-            <p class="sig-role">Pengirim / Ekspedisi</p>
-            <p class="sig-name">( Sopir / Ekspedisi )</p>
         </div>
         <div class="sig-box">
             <p class="sig-role">Hormat Kami</p>
