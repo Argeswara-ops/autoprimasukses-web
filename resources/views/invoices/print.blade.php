@@ -190,7 +190,7 @@
             flex-direction: column;
             justify-content: space-between;
         }
-        .sig-role { font-size: 11.5px; font-weight: 400; letter-spacing: 0.03em; text-transform: uppercase; color: #000000; }
+        .sig-role { font-size: 11.5px; font-weight: 400; color: #000000; }
         .sig-name { font-size: 12px; font-weight: 400; border-top: 1px solid #000000; padding-top: 3px; margin: 0 8px; color: #000000; }
 
         @media print {
@@ -276,7 +276,7 @@
                 <th>Nama Barang &amp; Deskripsi Produk</th>
                 <th class="center" style="width: 70px;">Ukuran</th>
                 <th class="right" style="width: 60px;">Qty</th>
-                <th class="right" style="width: 110px;">Harga Satuan</th>
+                <th class="right" style="width: 110px;">Harga</th>
                 <th class="right" style="width: 120px;">Subtotal</th>
             </tr>
         </thead>
