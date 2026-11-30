@@ -106,16 +106,35 @@
                         <label for="edit_discount" class="text-xs font-black uppercase tracking-wider text-[#0B2D6B]">Potongan Diskon Faktur</label>
                         <p class="text-[11px] text-slate-500">Subtotal barang: <strong>Rp {{ number_format($invoice->subtotal, 0, ',', '.') }}</strong> (Harga sudah termasuk PPN, total otomatis dihitung ulang).</p>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <select name="discount_type"
-                                class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-[#0B2D6B]">
-                            <option value="nominal" @selected(old('discount_type', 'nominal') === 'nominal')>Rp (Nominal)</option>
-                            <option value="percent" @selected(old('discount_type') === 'percent')>% (Persen)</option>
-                        </select>
-                        <input id="edit_discount" type="number" min="0" step="any" name="discount"
-                               value="{{ old('discount', (float) $invoice->discount) }}"
-                               class="w-36 rounded-xl border border-slate-300 bg-white px-3 py-2 text-right text-sm font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
+                    <div class="flex flex-col items-end gap-1.5">
+                        <div class="flex items-center gap-2">
+                            <select id="edit_discount_type" name="discount_type"
+                                    class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-[#0B2D6B]">
+                                <option value="nominal" @selected(old('discount_type', 'nominal') === 'nominal')>Rp (Nominal)</option>
+                                <option value="percent" @selected(old('discount_type') === 'percent')>% (Persen)</option>
+                            </select>
+                            <input id="edit_discount" type="number" min="0" step="any" name="discount"
+                                   value="{{ old('discount', (float) $invoice->discount) }}"
+                                   class="w-36 rounded-xl border border-slate-300 bg-white px-3 py-2 text-right text-sm font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <button type="button" onclick="setEditPercentDiscount(0)" class="rounded bg-slate-200/80 px-2 py-0.5 font-bold text-slate-600 hover:bg-slate-300">0%</button>
+                            <button type="button" onclick="setEditPercentDiscount(5)" class="rounded bg-blue-100 px-2 py-0.5 font-bold text-[#0B2D6B] hover:bg-blue-200">5%</button>
+                            <button type="button" onclick="setEditPercentDiscount(8)" class="rounded bg-[#D91B24] px-2.5 py-0.5 font-black text-white ring-2 ring-red-200 shadow-sm hover:bg-red-700">8%</button>
+                            <button type="button" onclick="setEditPercentDiscount(10)" class="rounded bg-blue-100 px-2 py-0.5 font-bold text-[#0B2D6B] hover:bg-blue-200">10%</button>
+                            <button type="button" onclick="setEditPercentDiscount(15)" class="rounded bg-blue-100 px-2 py-0.5 font-bold text-[#0B2D6B] hover:bg-blue-200">15%</button>
+                        </div>
                     </div>
+                    <script>
+                        function setEditPercentDiscount(pct) {
+                            const typeEl = document.getElementById('edit_discount_type');
+                            const inputEl = document.getElementById('edit_discount');
+                            if (typeEl && inputEl) {
+                                typeEl.value = 'percent';
+                                inputEl.value = pct;
+                            }
+                        }
+                    </script>
                 </div>
             </div>
 
