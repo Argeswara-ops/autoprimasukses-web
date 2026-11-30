@@ -8,13 +8,22 @@
             <p class="text-xs font-black uppercase tracking-[0.25em] text-[#D91B24]">Inventaris</p>
             <h1 class="mt-1 text-3xl font-black text-[#0B2D6B]">Daftar Produk</h1>
         </div>
-        <a href="{{ route('products.create') }}"
-           class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0B2D6B] px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#09245a] transition">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-            </svg>
-            Tambah Produk
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('products.stock_card_all', request()->query()) }}" target="_blank"
+               class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-[#0B2D6B] shadow-sm hover:bg-slate-50 transition">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                </svg>
+                Print Kartu Stok
+            </a>
+            <a href="{{ route('products.create') }}"
+               class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0B2D6B] px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#09245a] transition">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                Tambah Produk
+            </a>
+        </div>
     </div>
 
     {{-- Quick Stock Status & Category Pills --}}
@@ -203,6 +212,8 @@
                 </div>
             </div>
             <div class="mt-3 flex items-center justify-end gap-2">
+                <a href="{{ route('products.stock_card', $product) }}" target="_blank"
+                   class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700">Kartu Stok</a>
                 <a href="{{ route('products.edit', $product) }}"
                    class="rounded-lg bg-[#0B2D6B]/10 px-3 py-1.5 text-xs font-bold text-[#0B2D6B]">Edit</a>
                 <button type="button"
@@ -304,6 +315,8 @@
                         </td>
                         <td class="px-4 py-3.5 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-2">
+                                <a href="{{ route('products.stock_card', $product) }}" target="_blank"
+                                   class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-black text-slate-700 hover:bg-slate-100 transition">Kartu Stok</a>
                                 <a href="{{ route('products.edit', $product) }}"
                                    class="rounded-lg bg-[#0B2D6B]/10 px-3 py-1.5 text-xs font-black text-[#0B2D6B] hover:bg-[#0B2D6B] hover:text-white transition">Edit</a>
                                 <form action="{{ route('products.destroy', $product) }}" method="POST"

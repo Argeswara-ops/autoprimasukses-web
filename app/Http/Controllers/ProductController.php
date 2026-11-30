@@ -180,14 +180,83 @@ class ProductController extends Controller
             unset($validated['image']);
         }
 
-        $validated['bali_price'] = isset($validated['bali_price']) && $validated['bali_price'] !== ''
-            ? $validated['bali_price']
-            : round((float) $validated['selling_price'] * 1.05);
         $validated['unit_per_box'] = $validated['unit_per_box'] ?? $validated['box_content'];
         Brand::firstOrCreate(['name' => trim($validated['brand'])]);
         $product->update($validated);
 
         return redirect()->route('products.index')->with('success', 'Produk berhasil diperbarui.');
+    }
+
+    public function stockCard(Product $product)
+    {
+        $items = $product->invoiceItems()
+            ->with('invoice')
+            ->whereHas('invoice')
+            ->get()
+            ->sortBy(function ($item) {
+                $date = optional($item->invoice->transaction_date ?? $item->invoice->invoice_date)->format('Y-m-d') ?? '0000-00-00';
+
+                return sprintf('%s-%010d-%010d', $date, $item->invoice_id, $item->id);
+            })
+            ->values();
+
+        $totalOut = (int) $items->sum('quantity');
+        $currentStock = (int) $product->stock;
+        $initialStock = $currentStock + $totalOut;
+        $running = $initialStock;
+
+        $movements = $items->map(function ($item) use (&$running) {
+            $qty = (int) $item->quantity;
+            $running -= $qty;
+
+            return [
+                'date' => $item->invoice->transaction_date ?? $item->invoice->invoice_date,
+                'invoice_number' => $item->invoice->invoice_number,
+                'customer_name' => $item->invoice->customer_name,
+                'sales_person' => $item->invoice->sales_person ?: '-',
+                'status' => $item->invoice->status,
+                'qty_out' => $qty,
+                'balance' => $running,
+                'price' => (float) $item->price,
+            ];
+        });
+
+        return view('products.stock_card', compact('product', 'movements', 'initialStock', 'totalOut', 'currentStock'));
+    }
+
+    public function stockCardAll(Request $request)
+    {
+        $search = $request->string('search')->trim()->toString();
+        $stockStatus = $request->string('stock_status')->trim()->toString();
+
+        $products = Product::query()
+            ->withSum('invoiceItems as total_out', 'quantity')
+            ->when($search !== '', function ($query) use ($search) {
+                $words = preg_split('/\s+/', mb_strtolower($search), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                foreach ($words as $word) {
+                    $term = '%'.$word.'%';
+                    $query->where(function ($q) use ($term) {
+                        $q->whereRaw("LOWER(COALESCE(name, '')) LIKE ?", [$term])
+                            ->orWhereRaw("LOWER(COALESCE(sku, '')) LIKE ?", [$term])
+                            ->orWhereRaw("LOWER(COALESCE(brand, '')) LIKE ?", [$term])
+                            ->orWhereRaw("LOWER(COALESCE(size, '')) LIKE ?", [$term])
+                            ->orWhereRaw("LOWER(COALESCE(category, '')) LIKE ?", [$term]);
+                    });
+                }
+            })
+            ->when($request->filled('category'), fn ($query) => $query->where('category', trim($request->category)))
+            ->when($request->filled('brand'), fn ($query) => $query->where('brand', trim($request->brand)))
+            ->when($request->filled('size'), fn ($query) => $query->where('size', trim($request->size)))
+            ->when($stockStatus === 'in_stock', fn ($query) => $query->where('stock', '>', 0))
+            ->when($stockStatus === 'safe', fn ($query) => $query->whereColumn('stock', '>', 'box_content'))
+            ->when($stockStatus === 'low', fn ($query) => $query->where('stock', '>', 0)->whereColumn('stock', '<=', 'box_content'))
+            ->when($stockStatus === 'empty', fn ($query) => $query->where('stock', '<=', 0))
+            ->orderBy('category')
+            ->orderBy('brand')
+            ->orderBy('name')
+            ->get();
+
+        return view('products.stock_card_all', compact('products'));
     }
 
     public function destroy(Product $product)
