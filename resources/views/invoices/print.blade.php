@@ -315,8 +315,12 @@
                     $discountPctLabel = rtrim(rtrim(number_format($discountPct, 1, '.', ''), '0'), '.');
                 @endphp
                 <tr>
-                    <td style="font-weight: 700;">Diskon{{ $discountPct > 0 ? ' ('.$discountPctLabel.'%)' : '' }}</td>
-                    <td class="right" style="font-weight: 700;">- Rp {{ number_format($invoice->discount, 0, ',', '.') }}</td>
+                    <td>Subtotal</td>
+                    <td class="right">Rp {{ number_format($invoice->subtotal, 0, ',', '.') }}</td>
+                </tr>
+                <tr>
+                    <td>Diskon{{ $discountPct > 0 ? ' ('.$discountPctLabel.'%)' : '' }}</td>
+                    <td class="right">- Rp {{ number_format($invoice->discount, 0, ',', '.') }}</td>
                 </tr>
                 @endif
                 <tr class="grand">
