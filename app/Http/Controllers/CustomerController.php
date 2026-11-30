@@ -18,11 +18,12 @@ class CustomerController extends Controller
             ->withCount('invoices')
             ->withSum('invoices', 'grand_total')
             ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('phone', 'like', "%{$search}%")
-                        ->orWhere('address', 'like', "%{$search}%")
-                        ->orWhere('sales_person', 'like', "%{$search}%");
+                $term = '%'.mb_strtolower($search).'%';
+                $query->where(function ($q) use ($term) {
+                    $q->whereRaw('LOWER(name) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(phone) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(address) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(sales_person) LIKE ?', [$term]);
                 });
             })
             ->when($type !== '', fn ($query) => $query->where('type', $type))

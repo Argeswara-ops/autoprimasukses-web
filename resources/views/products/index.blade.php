@@ -54,7 +54,7 @@
 
     {{-- Filter Bar --}}
     <form method="GET" action="{{ route('products.index') }}"
-          class="mb-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[minmax(160px,1.3fr)_150px_130px_130px_145px_120px_auto]">
+          class="mb-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[minmax(180px,1.4fr)_140px_125px_125px_140px_115px_auto]">
         <input type="hidden" name="stock_status" value="{{ $stockStatus }}">
         
         {{-- Search Input with Left Icon --}}

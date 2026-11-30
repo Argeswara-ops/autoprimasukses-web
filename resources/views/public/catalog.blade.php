@@ -12,6 +12,7 @@
                placeholder="Cari seri, produk, atau ukuran..."
                class="min-w-0 flex-1 rounded-xl border-0 px-5 py-3.5 text-slate-900 placeholder:text-slate-400 text-sm shadow-sm focus:ring-2 focus:ring-[#D91B24] outline-none">
         <input type="hidden" name="category" value="{{ $category }}">
+        <input type="hidden" name="brand" value="{{ $brand }}">
         <button type="submit"
                 class="rounded-xl bg-[#D91B24] px-6 py-3.5 text-sm font-black text-white hover:bg-red-700 transition shadow-sm">
             Cari Produk

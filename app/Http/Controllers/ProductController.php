@@ -37,13 +37,16 @@ class ProductController extends Controller
         $stockStatus = $request->string('stock_status')->trim()->toString();
         $sort = $request->string('sort')->trim()->toString();
 
+        $search = $request->string('search')->trim()->toString();
+
         $products = Product::query()
-            ->when($request->filled('search'), function ($query) use ($request) {
-                $search = $request->string('search')->trim()->toString();
-                $query->where(function ($query) use ($search) {
-                    $query->where('name', 'like', "%{$search}%")
-                        ->orWhere('sku', 'like', "%{$search}%")
-                        ->orWhere('brand', 'like', "%{$search}%");
+            ->when($search !== '', function ($query) use ($search) {
+                $term = '%'.mb_strtolower($search).'%';
+                $query->where(function ($query) use ($term) {
+                    $query->whereRaw('LOWER(name) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(sku) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(brand) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(size) LIKE ?', [$term]);
                 });
             })
             ->when($request->filled('category'), fn ($query) => $query->where('category', trim($request->category)))

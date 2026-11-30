@@ -21,11 +21,12 @@ class InvoiceController extends Controller
         $query = Invoice::with('items.product')->latest('transaction_date')->latest('id');
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('invoice_number', 'like', "%{$search}%")
-                    ->orWhere('customer_name', 'like', "%{$search}%")
-                    ->orWhere('customer_phone', 'like', "%{$search}%")
-                    ->orWhere('sales_person', 'like', "%{$search}%");
+            $term = '%'.mb_strtolower($search).'%';
+            $query->where(function ($q) use ($term) {
+                $q->whereRaw('LOWER(invoice_number) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(customer_name) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(customer_phone) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(sales_person) LIKE ?', [$term]);
             });
         }
 
