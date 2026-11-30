@@ -65,7 +65,7 @@
                             Simpan pelanggan baru
                         </label>
                         <select name="customer_type"
-                                class="rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none">
+                                class="min-w-[115px] rounded-lg border border-blue-200 bg-white pl-3 pr-8 py-1.5 text-xs font-bold text-slate-700 outline-none">
                             @foreach(['Bengkel', 'Toko Cat', 'Dealer', 'Lainnya'] as $t)
                                 <option value="{{ $t }}" @selected(old('customer_type', 'Bengkel') === $t)>{{ $t }}</option>
                             @endforeach
@@ -179,10 +179,10 @@
                     Daftar Item Produk &amp; Pelapis Cat
                 </h2>
                 <div class="flex flex-wrap items-center gap-2">
-                    <div class="flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-1.5">
+                    <div class="flex flex-wrap items-center gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-1.5">
                         <span class="text-[11px] font-black uppercase tracking-wide text-[#0B2D6B]">Harga Wilayah:</span>
                         <select id="price-region" onchange="onPriceRegionChange()"
-                                class="rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
+                                class="min-w-[170px] rounded-lg border border-blue-200 bg-white pl-3 pr-8 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
                             <option value="jatim">Jawa Timur (Normal)</option>
                             <option value="bali">Bali (+5%)</option>
                             <option value="custom">Custom (+%)</option>

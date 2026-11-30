@@ -26,6 +26,11 @@
         overflow-x: hidden;
     }
 
+    select {
+        padding-right: 2.25rem !important;
+        background-position: right 0.6rem center !important;
+    }
+
     /* Custom Scrollbar UI */
     * {
         scrollbar-width: thin;
