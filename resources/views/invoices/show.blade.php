@@ -278,7 +278,7 @@
                         </div>
                         <div class="flex justify-between items-center border-t border-slate-100 pt-2">
                             <span class="text-slate-400 font-bold">Nomor Rekening:</span>
-                            <span class="font-mono font-black text-[#0B2D6B] text-sm">8290-888-999</span>
+                            <span class="font-mono font-black text-[#0B2D6B] text-sm">018-453-8373</span>
                         </div>
                     </div>
                     <p class="mt-3 text-[11px] text-slate-400">

@@ -302,9 +302,15 @@
     <!-- Bottom Totals & Payment Info -->
     <div class="bottom-grid">
         <div class="bank-box">
-            <p class="bank-title">Transfer Bank: BCA 8290-888-999</p>
+            @if(($invoice->payment_method ?? '') === 'Tunai / Cash')
+            <p class="bank-title">Pembayaran: Tunai / Cash</p>
+            <p>PT AUTO PRIMA SUKSES</p>
+            <p>*No. Faktur: {{ $invoice->invoice_number }}</p>
+            @else
+            <p class="bank-title">Transfer Bank: BCA 018-453-8373</p>
             <p>a/n PT AUTO PRIMA SUKSES</p>
             <p>*Cantumkan No. Faktur: {{ $invoice->invoice_number }}</p>
+            @endif
         </div>
 
         <div>
