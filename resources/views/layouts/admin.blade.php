@@ -17,11 +17,11 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-100/80 font-sans text-slate-800 antialiased">
+<body class="min-h-screen overflow-x-hidden bg-slate-100/80 font-sans text-slate-800 antialiased">
     <div class="flex min-h-screen">
 
         {{-- ===== DESKTOP SIDEBAR ===== --}}
-        <aside class="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col bg-[#0B2D6B] text-white shadow-2xl lg:flex">
+        <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 xl:w-72 flex-col bg-[#0B2D6B] text-white shadow-2xl lg:flex">
             {{-- Brand Header --}}
             <a href="{{ route('dashboard') }}" class="flex h-24 items-center gap-3.5 border-b border-white/10 px-6 transition hover:bg-white/5">
                 <div class="rounded-xl bg-white p-1.5 shadow-md shrink-0">
@@ -166,7 +166,7 @@
         </aside>
 
         {{-- ===== MAIN CONTENT AREA ===== --}}
-        <div class="w-full lg:pl-72 flex flex-col min-h-screen">
+        <div class="w-full min-w-0 lg:pl-64 xl:pl-72 flex flex-col min-h-screen">
             {{-- Top Header --}}
             <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur lg:px-8">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 lg:hidden">
@@ -193,7 +193,13 @@
                 <a href="{{ route('dashboard') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('dashboard') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Dashboard</a>
                 <a href="{{ route('products.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('products.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Produk</a>
                 <a href="{{ route('invoices.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('invoices.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Invoice</a>
+                <a href="{{ route('customers.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('customers.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Pelanggan</a>
                 <a href="{{ route('purchase_orders.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('purchase_orders.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Suggest PO</a>
+                <a href="{{ route('homepage.edit') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('homepage.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Beranda</a>
+                <a href="{{ route('catalog_manager.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('catalog_manager.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Katalog</a>
+                @if(auth()->user()?->isSuperAdmin())
+                <a href="{{ route('admin_users.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('admin_users.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">User Admin</a>
+                @endif
                 <form id="logout-form-mobile" method="POST" action="{{ route('logout') }}" class="shrink-0">
                     @csrf
                     <button type="button"
@@ -215,7 +221,7 @@
             </nav>
 
             {{-- Main Content --}}
-            <main class="flex-1 p-4 sm:p-6 lg:p-8">
+            <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
                 @if(session('success'))
                     <div x-data="{ show: true }" x-show="show" x-transition.duration.300ms
                          class="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 font-semibold text-emerald-800 shadow-sm">

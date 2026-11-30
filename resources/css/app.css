@@ -1,14 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-@import "tailwindcss";
 
-@source "../views/**/*.blade.php";
-@source "../js/**/*.js";
-
-@theme {
-    --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --color-aps-navy: #0B2D6B;
-    --color-aps-red: #D91B24;
-}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 @layer base {
     [x-cloak] {
@@ -17,17 +11,19 @@
 
     html {
         scroll-behavior: smooth;
-        font-family: var(--font-sans);
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
+        overflow-x: hidden;
     }
 
     body {
         margin: 0;
         background: #f8fafc;
         color: #0f172a;
-        font-family: var(--font-sans);
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        overflow-x: hidden;
     }
 
     /* Custom Scrollbar UI */
