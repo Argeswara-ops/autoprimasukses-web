@@ -207,7 +207,7 @@
             <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between border-t border-slate-100 pt-6">
                 <div class="max-w-xs text-xs text-slate-500 leading-relaxed">
                     <p class="font-bold text-slate-700 mb-1">Informasi Perhitungan:</p>
-                    <p>• Harga produk sudah termasuk PPN (final).</p>
+                    <p>• Total faktur dihitung langsung dari subtotal barang dikurangi diskon.</p>
                     <p>• Stok produk akan otomatis dikurangi dari gudang saat faktur disimpan.</p>
                 </div>
 
@@ -243,7 +243,7 @@
                             </div>
                         </div>
                         <div class="flex justify-between border-t border-slate-200 pt-3 text-base">
-                            <dt class="font-black text-[#0B2D6B]">Total Faktur <span class="block text-[10px] font-semibold text-slate-400">Sudah termasuk PPN</span></dt>
+                            <dt class="font-black text-[#0B2D6B]">Total Faktur</dt>
                             <dd id="grand-total" class="tabular-nums font-black text-xl text-[#0B2D6B]">Rp 0</dd>
                         </div>
                     </dl>

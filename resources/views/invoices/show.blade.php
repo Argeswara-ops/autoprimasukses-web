@@ -313,7 +313,7 @@
                         </div>
                         @endif
                         <div class="flex justify-between border-t-2 border-slate-200 pt-3 text-base">
-                            <dt class="font-black text-[#0B2D6B]">Grand Total <span class="block text-[10px] font-semibold text-slate-400">Sudah termasuk PPN</span></dt>
+                            <dt class="font-black text-[#0B2D6B]">Grand Total</dt>
                             <dd class="tabular-nums font-black text-xl text-[#0B2D6B]">
                                 Rp {{ number_format($invoice->grand_total ?: $invoice->total, 0, ',', '.') }}
                             </dd>

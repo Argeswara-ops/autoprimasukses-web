@@ -104,7 +104,7 @@
                 <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
                         <label for="edit_discount" class="text-xs font-black uppercase tracking-wider text-[#0B2D6B]">Potongan Diskon Faktur</label>
-                        <p class="text-[11px] text-slate-500">Subtotal barang: <strong>Rp {{ number_format($invoice->subtotal, 0, ',', '.') }}</strong> (Harga sudah termasuk PPN, total otomatis dihitung ulang).</p>
+                        <p class="text-[11px] text-slate-500">Subtotal barang: <strong>Rp {{ number_format($invoice->subtotal, 0, ',', '.') }}</strong> (Total otomatis dihitung ulang).</p>
                     </div>
                     <div class="flex flex-col items-end gap-1.5">
                         <div class="flex items-center gap-2">
