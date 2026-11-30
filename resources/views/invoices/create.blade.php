@@ -341,7 +341,7 @@
                        class="w-20 rounded-xl border border-slate-300 px-2 py-1.5 text-right text-sm font-bold tabular-nums focus:border-[#0B2D6B] outline-none">
             </td>
             <td class="px-4 py-3 text-right">
-                <input type="number" min="0" step="1000" name="items[${currentIdx}][price]"
+                <input type="number" min="0" step="any" name="items[${currentIdx}][price]"
                        oninput="calcRow(${currentIdx})"
                        class="w-32 rounded-xl border border-slate-300 px-3 py-1.5 text-right text-sm font-bold tabular-nums focus:border-[#0B2D6B] outline-none" id="price-${currentIdx}">
             </td>
