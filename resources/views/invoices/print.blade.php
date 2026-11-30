@@ -242,7 +242,9 @@
             <p class="doc-title">FAKTUR PENJUALAN</p>
             <p class="inv-number">{{ $invoice->invoice_number }}</p>
             <p class="meta-line">Tanggal: {{ optional($invoice->transaction_date ?? $invoice->invoice_date)->format('d F Y') }}</p>
+            @if(strcasecmp((string) $invoice->status, 'Lunas') !== 0)
             <p class="meta-line">Jatuh Tempo: {{ $invoice->due_date ? $invoice->due_date->format('d F Y') : 'Cash / COD' }}</p>
+            @endif
         </div>
     </div>
 

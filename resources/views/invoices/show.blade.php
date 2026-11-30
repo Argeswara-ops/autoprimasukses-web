@@ -176,7 +176,7 @@
                     <p class="mt-1 text-xs text-blue-200">
                         Tgl Terbit: {{ optional($invoice->transaction_date ?? $invoice->invoice_date)->format('d M Y') }}
                     </p>
-                    @if($invoice->due_date)
+                    @if($invoice->due_date && strcasecmp((string) $invoice->status, 'Lunas') !== 0)
                     <p class="text-xs text-blue-200 mt-0.5">
                         Jatuh Tempo: <strong>{{ $invoice->due_date->format('d M Y') }}</strong>
                     </p>
