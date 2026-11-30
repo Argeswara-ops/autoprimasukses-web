@@ -231,10 +231,11 @@
                                            class="w-28 rounded-lg border border-slate-300 px-3 py-1 text-right text-sm font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
                                 </dd>
                             </div>
-                            <div class="flex items-center justify-between text-[11px]">
-                                <div class="flex gap-1.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                <div class="flex flex-wrap items-center gap-1.5">
                                     <button type="button" onclick="applyPercentDiscount(0)" class="rounded bg-slate-200/80 px-2 py-0.5 font-bold text-slate-600 hover:bg-slate-300">0%</button>
                                     <button type="button" onclick="applyPercentDiscount(5)" class="rounded bg-blue-100 px-2 py-0.5 font-bold text-[#0B2D6B] hover:bg-blue-200">5%</button>
+                                    <button type="button" onclick="applyPercentDiscount(8)" class="rounded bg-[#D91B24] px-2.5 py-0.5 font-black text-white ring-2 ring-red-200 shadow-sm hover:bg-red-700" title="Diskon Rekomendasi 8%">8%</button>
                                     <button type="button" onclick="applyPercentDiscount(10)" class="rounded bg-blue-100 px-2 py-0.5 font-bold text-[#0B2D6B] hover:bg-blue-200">10%</button>
                                     <button type="button" onclick="applyPercentDiscount(15)" class="rounded bg-blue-100 px-2 py-0.5 font-bold text-[#0B2D6B] hover:bg-blue-200">15%</button>
                                 </div>

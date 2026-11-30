@@ -310,9 +310,13 @@
         <div>
             <table class="totals-table">
                 @if($invoice->discount > 0)
+                @php
+                    $discountPct = $invoice->subtotal > 0 ? round(($invoice->discount / $invoice->subtotal) * 100, 1) : 0;
+                    $discountPctLabel = rtrim(rtrim(number_format($discountPct, 1, '.', ''), '0'), '.');
+                @endphp
                 <tr>
-                    <td>Diskon</td>
-                    <td class="right">- Rp {{ number_format($invoice->discount, 0, ',', '.') }}</td>
+                    <td style="font-weight: 700;">Diskon{{ $discountPct > 0 ? ' ('.$discountPctLabel.'%)' : '' }}</td>
+                    <td class="right" style="font-weight: 700;">- Rp {{ number_format($invoice->discount, 0, ',', '.') }}</td>
                 </tr>
                 @endif
                 <tr class="grand">

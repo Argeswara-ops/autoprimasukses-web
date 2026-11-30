@@ -296,9 +296,18 @@
                             </dd>
                         </div>
                         @if($invoice->discount > 0)
-                        <div class="flex justify-between text-[#D91B24]">
-                            <dt>Potongan Diskon</dt>
-                            <dd class="tabular-nums font-bold">
+                        @php
+                            $discountPct = $invoice->subtotal > 0 ? round(($invoice->discount / $invoice->subtotal) * 100, 1) : 0;
+                            $discountPctLabel = rtrim(rtrim(number_format($discountPct, 1, '.', ''), '0'), '.');
+                        @endphp
+                        <div class="flex items-center justify-between rounded-lg bg-red-50 px-2.5 py-1.5 text-[#D91B24] border border-red-200">
+                            <dt class="flex items-center gap-1.5 font-bold">
+                                <span>Potongan Diskon</span>
+                                @if($discountPct > 0)
+                                <span class="rounded bg-[#D91B24] px-1.5 py-0.5 text-[10px] font-black text-white">{{ $discountPctLabel }}%</span>
+                                @endif
+                            </dt>
+                            <dd class="tabular-nums font-black">
                                 - Rp {{ number_format($invoice->discount, 0, ',', '.') }}
                             </dd>
                         </div>
