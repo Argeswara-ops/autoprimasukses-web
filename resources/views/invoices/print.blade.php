@@ -249,9 +249,8 @@
     <!-- Customer & Sales Info -->
     @php
         $txDate = $invoice->transaction_date ?? $invoice->invoice_date;
-        $topLabel = ($txDate && $invoice->due_date)
-            ? max(0, (int) $txDate->diffInDays($invoice->due_date)) . ' Hari'
-            : 'Cash / COD';
+        $days = ($txDate && $invoice->due_date) ? max(0, (int) $txDate->diffInDays($invoice->due_date)) : 0;
+        $isPaid = strcasecmp((string) $invoice->status, 'Lunas') === 0;
     @endphp
     <div class="info-grid">
         <div class="info-col">
@@ -261,7 +260,13 @@
         </div>
         <div class="info-col">
             <p>Salesman: {{ $invoice->sales_person ?: 'Direct / Sales Kantor' }}</p>
-            <p>TOP: {{ $topLabel }}</p>
+            @if($isPaid)
+            <p>Status: Lunas</p>
+            @elseif($days > 0)
+            <p>TOP: {{ $days }} Hari</p>
+            @else
+            <p>TOP: Cash / COD</p>
+            @endif
             @if($invoice->notes)
             <p>Catatan: {{ $invoice->notes }}</p>
             @endif
