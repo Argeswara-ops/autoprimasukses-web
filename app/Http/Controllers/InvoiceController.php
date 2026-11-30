@@ -230,7 +230,12 @@ class InvoiceController extends Controller
 
     public function edit(Invoice $invoice): View
     {
-        return view('invoices.edit', compact('invoice'));
+        $invoice->load('items.product');
+        $products = Product::orderBy('name')->get([
+            'id', 'sku', 'name', 'category', 'brand', 'size', 'stock', 'box_content', 'selling_price', 'bali_price',
+        ]);
+
+        return view('invoices.edit', compact('invoice', 'products'));
     }
 
     public function update(Request $request, Invoice $invoice)
@@ -247,37 +252,85 @@ class InvoiceController extends Controller
             'discount_type' => 'nullable|in:nominal,percent',
             'status' => 'required|in:Belum Lunas,Lunas,Pending',
             'notes' => 'nullable|string|max:500',
+            'items' => 'sometimes|array|min:1',
+            'items.*.product_id' => 'required_with:items|exists:products,id',
+            'items.*.quantity' => 'required_with:items|integer|min:1',
+            'items.*.price' => 'nullable|numeric|min:0',
         ]);
 
-        $isPaid = $validated['status'] === 'Lunas';
-        if ($isPaid && ! $invoice->payment_date) {
-            $validated['payment_date'] = now()->toDateString();
-        } elseif (! $isPaid) {
-            $validated['payment_date'] = null;
-        }
+        DB::transaction(function () use ($validated, $request, $invoice) {
+            $isPaid = $validated['status'] === 'Lunas';
+            if ($isPaid && ! $invoice->payment_date) {
+                $validated['payment_date'] = now()->toDateString();
+            } elseif (! $isPaid) {
+                $validated['payment_date'] = null;
+            }
 
-        if (array_key_exists('discount', $validated)) {
             $subtotal = (float) $invoice->subtotal;
-            $rawDiscount = (float) ($validated['discount'] ?? 0);
-            $discountType = $validated['discount_type'] ?? 'nominal';
-            $discount = $discountType === 'percent'
-                ? round($subtotal * min(100, max(0, $rawDiscount)) / 100, 2)
-                : min($subtotal, max(0, $rawDiscount));
 
-            $afterDiscount = max(0, $subtotal - $discount);
-            $tax = 0;
-            $grandTotal = $afterDiscount;
+            if ($request->has('items') && is_array($validated['items'] ?? null)) {
+                $invoice->load('items.product');
+                foreach ($invoice->items as $oldItem) {
+                    if ($oldItem->product) {
+                        $oldItem->product->increment('stock', $oldItem->quantity);
+                    }
+                }
+                $invoice->items()->delete();
 
-            $validated['discount'] = $discount;
-            $validated['tax'] = $tax;
-            $validated['tax_ppn'] = $tax;
-            $validated['total'] = $grandTotal;
-            $validated['grand_total'] = $grandTotal;
-        }
+                $subtotal = 0;
+                foreach ($validated['items'] as $itemData) {
+                    $product = Product::findOrFail($itemData['product_id']);
+                    $price = isset($itemData['price']) && (float) $itemData['price'] >= 0 && $itemData['price'] !== ''
+                        ? (float) $itemData['price']
+                        : (float) $product->selling_price;
+                    $qty = (int) $itemData['quantity'];
+                    $total = $price * $qty;
 
-        unset($validated['discount_type']);
+                    InvoiceItem::create([
+                        'invoice_id' => $invoice->id,
+                        'product_id' => $product->id,
+                        'quantity' => $qty,
+                        'price' => $price,
+                        'total' => $total,
+                        'subtotal' => $total,
+                    ]);
 
-        $invoice->update($validated);
+                    $subtotal += $total;
+
+                    if ($product->stock >= $qty) {
+                        $product->decrement('stock', $qty);
+                    } else {
+                        $product->update(['stock' => max(0, $product->stock - $qty)]);
+                    }
+                }
+
+                $validated['subtotal'] = $subtotal;
+            }
+
+            if (array_key_exists('discount', $validated) || $request->has('items')) {
+                $rawDiscount = array_key_exists('discount', $validated)
+                    ? (float) ($validated['discount'] ?? 0)
+                    : (float) $invoice->discount;
+                $discountType = $validated['discount_type'] ?? 'nominal';
+                $discount = $discountType === 'percent'
+                    ? round($subtotal * min(100, max(0, $rawDiscount)) / 100, 2)
+                    : min($subtotal, max(0, $rawDiscount));
+
+                $afterDiscount = max(0, $subtotal - $discount);
+                $tax = 0;
+                $grandTotal = $afterDiscount;
+
+                $validated['discount'] = $discount;
+                $validated['tax'] = $tax;
+                $validated['tax_ppn'] = $tax;
+                $validated['total'] = $grandTotal;
+                $validated['grand_total'] = $grandTotal;
+            }
+
+            unset($validated['discount_type'], $validated['items']);
+
+            $invoice->update($validated);
+        });
 
         return redirect()->route('invoices.show', $invoice)
             ->with('success', 'Faktur Penjualan berhasil diperbarui.');
