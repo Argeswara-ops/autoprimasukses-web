@@ -138,6 +138,7 @@
                         <th class="px-5 py-3.5">Tgl Transaksi</th>
                         <th class="px-5 py-3.5">Jatuh Tempo</th>
                         <th class="px-5 py-3.5 text-right">Total Tagihan</th>
+                        <th class="px-5 py-3.5 text-right">Margin / Laba</th>
                         <th class="px-5 py-3.5 text-center">Status</th>
                         <th class="px-5 py-3.5 text-center">Aksi</th>
                     </tr>
@@ -202,6 +203,14 @@
                             @if($invoice->discount > 0)
                                 <p class="text-[11px] font-normal text-slate-400">Disc: Rp {{ number_format($invoice->discount, 0, ',', '.') }}</p>
                             @endif
+                        </td>
+
+                        {{-- Margin / Laba --}}
+                        <td class="px-5 py-4 tabular-nums text-right whitespace-nowrap">
+                            <p class="font-black {{ $invoice->margin_amount >= 0 ? 'text-emerald-700' : 'text-[#D91B24]' }}">
+                                Rp {{ number_format($invoice->margin_amount, 0, ',', '.') }}
+                            </p>
+                            <p class="text-[11px] font-bold text-slate-400">{{ number_format($invoice->margin_percent, 1, ',', '.') }}%</p>
                         </td>
 
                         {{-- Status Badge --}}
@@ -295,7 +304,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="px-5 py-16 text-center">
+                        <td colspan="8" class="px-5 py-16 text-center">
                             <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
                                 <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>

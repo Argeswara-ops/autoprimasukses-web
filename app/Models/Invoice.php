@@ -73,4 +73,28 @@ class Invoice extends Model
 
         return $due && $due->isPast();
     }
+
+    public function getCostTotalAttribute(): float
+    {
+        return (float) $this->items->sum(function ($item) {
+            return (int) $item->quantity * (float) ($item->product->purchase_price ?? 0);
+        });
+    }
+
+    public function getNetRevenueAttribute(): float
+    {
+        return (float) ($this->grand_total ?: $this->total ?: max(0, (float) $this->subtotal - (float) $this->discount));
+    }
+
+    public function getMarginAmountAttribute(): float
+    {
+        return $this->net_revenue - $this->cost_total;
+    }
+
+    public function getMarginPercentAttribute(): float
+    {
+        return $this->net_revenue > 0
+            ? ($this->margin_amount / $this->net_revenue) * 100
+            : 0.0;
+    }
 }

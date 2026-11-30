@@ -323,6 +323,68 @@
             </div>
         </div>
     </article>
+
+    {{-- Internal Profit / Margin Card (Admin Only - Tidak Ikut Dicetak) --}}
+    <section class="mt-6 rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm print:hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+                <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">Analisis Internal Admin (Tidak Ikut Dicetak)</p>
+                <h2 class="mt-0.5 text-lg font-black text-[#0B2D6B]">Margin &amp; Keuntungan Nota {{ $invoice->invoice_number }}</h2>
+            </div>
+            <span class="rounded-full px-3 py-1 text-xs font-black {{ $invoice->margin_amount >= 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-[#D91B24] border border-red-200' }}">
+                Margin: {{ number_format($invoice->margin_percent, 1, ',', '.') }}%
+            </span>
+        </div>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Jual (Net)</p>
+                <p class="mt-1 text-lg font-black tabular-nums text-[#0B2D6B]">Rp {{ number_format($invoice->net_revenue, 0, ',', '.') }}</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Modal (Harga Beli)</p>
+                <p class="mt-1 text-lg font-black tabular-nums text-slate-800">Rp {{ number_format($invoice->cost_total, 0, ',', '.') }}</p>
+            </div>
+            <div class="rounded-xl border {{ $invoice->margin_amount >= 0 ? 'border-emerald-200 bg-emerald-50/70' : 'border-red-200 bg-red-50/70' }} p-4">
+                <p class="text-[11px] font-bold uppercase tracking-wider {{ $invoice->margin_amount >= 0 ? 'text-emerald-700' : 'text-[#D91B24]' }}">Keuntungan Bersih</p>
+                <p class="mt-1 text-lg font-black tabular-nums {{ $invoice->margin_amount >= 0 ? 'text-emerald-700' : 'text-[#D91B24]' }}">
+                    Rp {{ number_format($invoice->margin_amount, 0, ',', '.') }}
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+                <thead class="bg-slate-50 text-[11px] font-black uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="px-4 py-2.5 text-left">Produk</th>
+                        <th class="px-3 py-2.5 text-right">Qty</th>
+                        <th class="px-4 py-2.5 text-right">Modal/pcs</th>
+                        <th class="px-4 py-2.5 text-right">Jual/pcs</th>
+                        <th class="px-4 py-2.5 text-right">Margin Kotor Item</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach($invoice->items as $item)
+                        @php
+                            $costUnit = (float) ($item->product->purchase_price ?? 0);
+                            $sellUnit = (float) $item->price;
+                            $itemMargin = ($sellUnit - $costUnit) * (int) $item->quantity;
+                        @endphp
+                        <tr class="text-slate-700">
+                            <td class="px-4 py-2.5 font-bold">{{ $item->product->name ?? 'Produk' }}</td>
+                            <td class="px-3 py-2.5 text-right tabular-nums">{{ $item->quantity }} pcs</td>
+                            <td class="px-4 py-2.5 text-right tabular-nums text-slate-500">Rp {{ number_format($costUnit, 0, ',', '.') }}</td>
+                            <td class="px-4 py-2.5 text-right tabular-nums">Rp {{ number_format($sellUnit, 0, ',', '.') }}</td>
+                            <td class="px-4 py-2.5 text-right tabular-nums font-bold {{ $itemMargin >= 0 ? 'text-emerald-700' : 'text-[#D91B24]' }}">
+                                Rp {{ number_format($itemMargin, 0, ',', '.') }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
 @if(session('success'))
 <script>
