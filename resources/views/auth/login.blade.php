@@ -20,13 +20,12 @@
         @endif
 
         {{-- Login Form --}}
-        <form method="POST" action="{{ route('login') }}" class="mt-5 space-y-4" x-data="{ showPassword: false }">
+        <form method="POST" action="{{ route('login') }}" autocomplete="off" class="mt-5 space-y-4" x-data="{ showPassword: false }">
             @csrf
 
             <div>
                 <label for="email" class="block text-xs font-bold text-slate-700">Email</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                       placeholder="nama@autoprimasukses.com"
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="off"
                        class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:border-[#0B2D6B] focus:ring-2 focus:ring-blue-100">
                 <x-input-error :messages="$errors->get('email')" class="mt-1.5 text-xs" />
             </div>
@@ -34,8 +33,7 @@
             <div>
                 <label for="password" class="block text-xs font-bold text-slate-700">Kata Sandi</label>
                 <div class="relative mt-1.5">
-                    <input id="password" :type="showPassword ? 'text' : 'password'" type="password" name="password" required autocomplete="current-password"
-                           placeholder="••••••••"
+                    <input id="password" :type="showPassword ? 'text' : 'password'" type="password" name="password" required autocomplete="new-password"
                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm text-slate-800 outline-none focus:border-[#0B2D6B] focus:ring-2 focus:ring-blue-100">
                     <button type="button" @click="showPassword = !showPassword"
                             class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-[#0B2D6B]"

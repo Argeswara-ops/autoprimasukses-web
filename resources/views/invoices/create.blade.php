@@ -25,6 +25,18 @@
     </div>
     @endif
 
+    {{-- Draft Banner --}}
+    <div id="draft-banner" class="mb-6 hidden flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <span class="rounded-lg bg-amber-200/80 px-2 py-0.5 font-black uppercase tracking-wider text-amber-900">Draft</span>
+            <span class="font-semibold">Draf faktur terakhir dipulihkan otomatis karena Anda sempat keluar sebelum menyimpan.</span>
+        </div>
+        <button type="button" onclick="clearInvoiceDraft(true)"
+                class="shrink-0 rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-bold text-amber-900 hover:bg-amber-100 transition">
+            Hapus Draf &amp; Mulai Baru
+        </button>
+    </div>
+
     <form action="{{ route('invoices.store') }}" method="POST" id="invoice-form"
           class="space-y-6">
         @csrf
@@ -536,6 +548,7 @@
         document.getElementById(`stock-${idx}`).innerText = `${product.stock || 0} pcs`;
         calcRow(idx);
         hideProductDropdown();
+        if (typeof saveInvoiceDraft === 'function') saveInvoiceDraft();
     }
 
     function calcRow(idx) {
@@ -641,7 +654,169 @@
         applySelectedCustomer(true);
     }
 
-    // Tambah 1 baris pertama saat halaman siap
-    addRow();
+    // ===== AUTO-DRAFT (localStorage) =====
+    const DRAFT_KEY = 'aps_invoice_draft_v1';
+    let isRestoringDraft = false;
+
+    function collectInvoiceDraft() {
+        const items = [];
+        document.querySelectorAll('#items-body tr').forEach(tr => {
+            const rowId = tr.id.replace('row-', '');
+            const productId = document.getElementById(`product-id-${rowId}`)?.value || '';
+            const qty = tr.querySelector('input[name*="[quantity]"]')?.value || '1';
+            const price = document.getElementById(`price-${rowId}`)?.value || '';
+            if (productId || price) {
+                items.push({ product_id: productId, quantity: qty, price });
+            }
+        });
+
+        return {
+            customer_id: document.getElementById('customer_select')?.value || '',
+            customer_name: document.getElementById('customer_name')?.value || '',
+            customer_phone: document.getElementById('customer_phone')?.value || '',
+            customer_address: document.getElementById('customer_address')?.value || '',
+            sales_person: document.getElementById('sales_person')?.value || '',
+            transaction_date: document.getElementById('transaction_date')?.value || '',
+            due_date: document.getElementById('due_date')?.value || '',
+            payment_method: document.getElementById('payment_method')?.value || '',
+            status: document.getElementById('status')?.value || '',
+            notes: document.getElementById('notes')?.value || '',
+            price_region: document.getElementById('price-region')?.value || 'jatim',
+            custom_markup_percent: document.getElementById('custom-markup-percent')?.value || '5',
+            discount_type: document.getElementById('discount_type')?.value || 'nominal',
+            discount: document.getElementById('discount')?.value || '0',
+            items,
+        };
+    }
+
+    function saveInvoiceDraft() {
+        if (isRestoringDraft) return;
+        try {
+            const draft = collectInvoiceDraft();
+            const hasMeaningfulData = Boolean(
+                draft.customer_id ||
+                draft.customer_name.trim() ||
+                draft.notes.trim() ||
+                draft.items.some(i => i.product_id)
+            );
+            if (hasMeaningfulData) {
+                localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+            }
+        } catch (e) {}
+    }
+
+    function clearInvoiceDraft(resetForm = false) {
+        try {
+            localStorage.removeItem(DRAFT_KEY);
+        } catch (e) {}
+        const banner = document.getElementById('draft-banner');
+        if (banner) {
+            banner.classList.add('hidden');
+            banner.classList.remove('flex');
+        }
+        if (resetForm) {
+            window.location.href = "{{ route('invoices.create') }}";
+        }
+    }
+
+    function restoreInvoiceDraft() {
+        const hasValidationErrors = {{ $errors->any() ? 'true' : 'false' }};
+        if (hasValidationErrors) return false;
+
+        let raw = null;
+        try {
+            raw = localStorage.getItem(DRAFT_KEY);
+        } catch (e) {}
+        if (!raw) return false;
+
+        let draft = null;
+        try {
+            draft = JSON.parse(raw);
+        } catch (e) {
+            return false;
+        }
+        if (!draft || typeof draft !== 'object') return false;
+
+        const hasMeaningfulData = Boolean(
+            draft.customer_id ||
+            (draft.customer_name || '').trim() ||
+            (draft.notes || '').trim() ||
+            (Array.isArray(draft.items) && draft.items.some(i => i.product_id))
+        );
+        if (!hasMeaningfulData) return false;
+
+        isRestoringDraft = true;
+        try {
+            if (draft.customer_id && customerSelect) {
+                customerSelect.value = draft.customer_id;
+                applySelectedCustomer(true);
+            }
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el && val !== undefined && val !== null && val !== '') el.value = val;
+            };
+            setVal('customer_name', draft.customer_name);
+            setVal('customer_phone', draft.customer_phone);
+            setVal('customer_address', draft.customer_address);
+            setVal('sales_person', draft.sales_person);
+            setVal('transaction_date', draft.transaction_date);
+            setVal('due_date', draft.due_date);
+            setVal('payment_method', draft.payment_method);
+            setVal('status', draft.status);
+            setVal('notes', draft.notes);
+            setVal('price-region', draft.price_region);
+            setVal('custom-markup-percent', draft.custom_markup_percent);
+            if (draft.price_region === 'custom') {
+                const customWrap = document.getElementById('custom-markup-wrap');
+                if (customWrap) {
+                    customWrap.classList.remove('hidden');
+                    customWrap.classList.add('flex');
+                }
+            }
+            setVal('discount_type', draft.discount_type);
+            if (draft.discount !== undefined) {
+                const discEl = document.getElementById('discount');
+                if (discEl) discEl.value = draft.discount;
+            }
+
+            if (Array.isArray(draft.items) && draft.items.length > 0) {
+                document.getElementById('items-body').innerHTML = '';
+                rowIdx = 0;
+                draft.items.forEach(item => {
+                    const current = rowIdx;
+                    addRow(false);
+                    if (item.product_id && productsById[String(item.product_id)]) {
+                        selectProductForRow(current, item.product_id);
+                    }
+                    const tr = document.getElementById(`row-${current}`);
+                    const qtyInput = tr?.querySelector('input[name*="[quantity]"]');
+                    if (qtyInput && item.quantity) qtyInput.value = item.quantity;
+                    const priceInput = document.getElementById(`price-${current}`);
+                    if (priceInput && item.price !== '') priceInput.value = item.price;
+                    calcRow(current);
+                });
+            } else {
+                addRow(false);
+            }
+
+            calcTotals();
+            const banner = document.getElementById('draft-banner');
+            if (banner) {
+                banner.classList.remove('hidden');
+                banner.classList.add('flex');
+            }
+            return true;
+        } finally {
+            isRestoringDraft = false;
+        }
+    }
+
+    const invoiceForm = document.getElementById('invoice-form');
+    invoiceForm?.addEventListener('input', saveInvoiceDraft);
+    invoiceForm?.addEventListener('change', saveInvoiceDraft);
+
+    if (!restoreInvoiceDraft()) {
+        addRow(false);
+    }
 </script>
 @endsection

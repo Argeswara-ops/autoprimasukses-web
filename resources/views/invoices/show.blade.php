@@ -324,4 +324,9 @@
         </div>
     </article>
 </div>
+@if(session('success'))
+<script>
+    try { localStorage.removeItem('aps_invoice_draft_v1'); } catch (e) {}
+</script>
+@endif
 @endsection
