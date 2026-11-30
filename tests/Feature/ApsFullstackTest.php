@@ -399,5 +399,22 @@ class ApsFullstackTest extends TestCase
         $invoice->refresh();
         $this->assertEquals(50000, (float) $invoice->discount);
         $this->assertEquals(150000, (float) $invoice->grand_total);
+
+        // Buka halaman edit faktur dan ubah barang (qty 3, harga 90.000)
+        $this->actingAs($user)->get(route('invoices.edit', $invoice))->assertOk();
+        $this->actingAs($user)->put(route('invoices.update', $invoice), [
+            'customer_name' => 'Toko Diskon',
+            'transaction_date' => now()->toDateString(),
+            'discount_type' => 'nominal',
+            'discount' => 20000,
+            'status' => 'Belum Lunas',
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 3, 'price' => 90000],
+            ],
+        ])->assertRedirect(route('invoices.show', $invoice));
+
+        $invoice->refresh();
+        $this->assertEquals(270000, (float) $invoice->subtotal);
+        $this->assertEquals(250000, (float) $invoice->grand_total);
     }
 }

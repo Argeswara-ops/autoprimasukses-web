@@ -232,14 +232,18 @@
      class="fixed z-50 hidden max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl divide-y divide-slate-100">
 </div>
 
-<script>
-    const products = @json($products);
-    const productsById = Object.fromEntries(products.map(p => [String(p.id), p]));
-    const existingItems = @json($existingItems = old('items', $invoice->items->map(fn ($item) => [
+@php
+    $existingItems = old('items', $invoice->items->map(fn ($item) => [
         'product_id' => $item->product_id,
         'quantity' => $item->quantity,
         'price' => (float) $item->price,
-    ])->values()->all()));
+    ])->values()->all());
+@endphp
+
+<script>
+    const products = @json($products);
+    const productsById = Object.fromEntries(products.map(p => [String(p.id), p]));
+    const existingItems = @json($existingItems);
 
     let rowIdx = 0;
     let activeSearchRow = null;
