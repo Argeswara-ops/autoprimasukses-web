@@ -41,13 +41,17 @@ class ProductController extends Controller
 
         $products = Product::query()
             ->when($search !== '', function ($query) use ($search) {
-                $term = '%'.mb_strtolower($search).'%';
-                $query->where(function ($query) use ($term) {
-                    $query->whereRaw('LOWER(name) LIKE ?', [$term])
-                        ->orWhereRaw('LOWER(sku) LIKE ?', [$term])
-                        ->orWhereRaw('LOWER(brand) LIKE ?', [$term])
-                        ->orWhereRaw('LOWER(size) LIKE ?', [$term]);
-                });
+                $words = preg_split('/\s+/', mb_strtolower($search), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                foreach ($words as $word) {
+                    $term = '%'.$word.'%';
+                    $query->where(function ($q) use ($term) {
+                        $q->whereRaw("LOWER(COALESCE(name, '')) LIKE ?", [$term])
+                            ->orWhereRaw("LOWER(COALESCE(sku, '')) LIKE ?", [$term])
+                            ->orWhereRaw("LOWER(COALESCE(brand, '')) LIKE ?", [$term])
+                            ->orWhereRaw("LOWER(COALESCE(size, '')) LIKE ?", [$term])
+                            ->orWhereRaw("LOWER(COALESCE(category, '')) LIKE ?", [$term]);
+                    });
+                }
             })
             ->when($request->filled('category'), fn ($query) => $query->where('category', trim($request->category)))
             ->when($request->filled('brand'), fn ($query) => $query->where('brand', trim($request->brand)))
