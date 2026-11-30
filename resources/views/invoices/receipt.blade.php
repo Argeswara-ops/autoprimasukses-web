@@ -212,10 +212,12 @@
             <span>-{{ number_format($invoice->discount, 0, ',', '.') }}</span>
         </div>
         @endif
+        @if(($invoice->tax_ppn ?? $invoice->tax ?? 0) > 0)
         <div class="row-between">
             <span>PPN 11%</span>
             <span>{{ number_format($invoice->tax_ppn ?? $invoice->tax ?? 0, 0, ',', '.') }}</span>
         </div>
+        @endif
         <div class="row-between grand-total">
             <span>TOTAL</span>
             <span>Rp {{ number_format($invoice->grand_total ?? $invoice->total ?? 0, 0, ',', '.') }}</span>
@@ -312,7 +314,9 @@
             @if(($invoice->discount ?? 0) > 0)
             pushText(padLine('Diskon', '-{{ number_format($invoice->discount, 0, ",", ".") }}', charWidth));
             @endif
+            @if(($invoice->tax_ppn ?? $invoice->tax ?? 0) > 0)
             pushText(padLine('PPN 11%', '{{ number_format($invoice->tax_ppn ?? $invoice->tax ?? 0, 0, ",", ".") }}', charWidth));
+            @endif
             pushBytes(0x1B, 0x45, 0x01);
             pushText(padLine('TOTAL', 'Rp {{ number_format($invoice->grand_total ?? $invoice->total ?? 0, 0, ",", ".") }}', charWidth));
             pushBytes(0x1B, 0x45, 0x00);

@@ -312,20 +312,8 @@
                             </dd>
                         </div>
                         @endif
-                        <div class="flex justify-between text-slate-600">
-                            <dt>Dasar Pengenaan Pajak (DPP)</dt>
-                            <dd class="tabular-nums font-bold text-slate-900">
-                                Rp {{ number_format(max(0, $invoice->subtotal - $invoice->discount), 0, ',', '.') }}
-                            </dd>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <dt>PPN (11%)</dt>
-                            <dd class="tabular-nums font-bold text-slate-900">
-                                Rp {{ number_format($invoice->tax_ppn ?: $invoice->tax, 0, ',', '.') }}
-                            </dd>
-                        </div>
                         <div class="flex justify-between border-t-2 border-slate-200 pt-3 text-base">
-                            <dt class="font-black text-[#0B2D6B]">Grand Total</dt>
+                            <dt class="font-black text-[#0B2D6B]">Grand Total <span class="block text-[10px] font-semibold text-slate-400">Sudah termasuk PPN</span></dt>
                             <dd class="tabular-nums font-black text-xl text-[#0B2D6B]">
                                 Rp {{ number_format($invoice->grand_total ?: $invoice->total, 0, ',', '.') }}
                             </dd>

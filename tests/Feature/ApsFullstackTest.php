@@ -371,7 +371,7 @@ class ApsFullstackTest extends TestCase
             'purchase_price' => 80000,
         ]);
 
-        // Buat faktur dengan diskon 10% dari subtotal 200.000 => diskon 20.000, DPP 180.000, PPN 19.800, grand total 199.800
+        // Buat faktur dengan diskon 10% dari subtotal 200.000 => diskon 20.000, grand total 180.000 (harga sudah termasuk PPN)
         $this->actingAs($user)->post(route('invoices.store'), [
             'customer_name' => 'Toko Diskon',
             'transaction_date' => now()->toDateString(),
@@ -385,9 +385,9 @@ class ApsFullstackTest extends TestCase
 
         $invoice = \App\Models\Invoice::where('customer_name', 'Toko Diskon')->firstOrFail();
         $this->assertEquals(20000, (float) $invoice->discount);
-        $this->assertEquals(199800, (float) $invoice->grand_total);
+        $this->assertEquals(180000, (float) $invoice->grand_total);
 
-        // Edit faktur ubah diskon ke nominal Rp 50.000 => DPP 150.000, PPN 16.500, grand total 166.500
+        // Edit faktur ubah diskon ke nominal Rp 50.000 => grand total 150.000
         $this->actingAs($user)->put(route('invoices.update', $invoice), [
             'customer_name' => 'Toko Diskon',
             'transaction_date' => now()->toDateString(),
@@ -398,6 +398,6 @@ class ApsFullstackTest extends TestCase
 
         $invoice->refresh();
         $this->assertEquals(50000, (float) $invoice->discount);
-        $this->assertEquals(166500, (float) $invoice->grand_total);
+        $this->assertEquals(150000, (float) $invoice->grand_total);
     }
 }

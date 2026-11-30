@@ -207,7 +207,7 @@
             <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between border-t border-slate-100 pt-6">
                 <div class="max-w-xs text-xs text-slate-500 leading-relaxed">
                     <p class="font-bold text-slate-700 mb-1">Informasi Perhitungan:</p>
-                    <p>• PPN 11% dihitung otomatis setelah nilai diskon dikurangkan.</p>
+                    <p>• Harga produk sudah termasuk PPN (final).</p>
                     <p>• Stok produk akan otomatis dikurangi dari gudang saat faktur disimpan.</p>
                 </div>
 
@@ -242,16 +242,8 @@
                                 <span id="discount-amount-preview" class="font-bold text-[#D91B24] tabular-nums"></span>
                             </div>
                         </div>
-                        <div class="flex justify-between text-slate-600">
-                            <dt>Dasar Pengenaan Pajak (DPP)</dt>
-                            <dd id="dpp-display" class="tabular-nums font-bold text-slate-800">Rp 0</dd>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <dt>PPN (11%)</dt>
-                            <dd id="tax" class="tabular-nums font-bold text-slate-800">Rp 0</dd>
-                        </div>
                         <div class="flex justify-between border-t border-slate-200 pt-3 text-base">
-                            <dt class="font-black text-[#0B2D6B]">Total Faktur</dt>
+                            <dt class="font-black text-[#0B2D6B]">Total Faktur <span class="block text-[10px] font-semibold text-slate-400">Sudah termasuk PPN</span></dt>
                             <dd id="grand-total" class="tabular-nums font-black text-xl text-[#0B2D6B]">Rp 0</dd>
                         </div>
                     </dl>
@@ -378,9 +370,7 @@
             ? Math.round(subtotal * Math.min(100, Math.max(0, rawDiscount)) / 100)
             : Math.min(subtotal, Math.max(0, rawDiscount));
 
-        const dpp = Math.max(0, subtotal - discount);
-        const tax = Math.round(dpp * 0.11);
-        const grand = dpp + tax;
+        const grand = Math.max(0, subtotal - discount);
 
         const discountPreview = document.getElementById('discount-amount-preview');
         if (discountPreview) {
@@ -388,8 +378,6 @@
         }
 
         document.getElementById('subtotal').innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
-        document.getElementById('dpp-display').innerText = `Rp ${dpp.toLocaleString('id-ID')}`;
-        document.getElementById('tax').innerText = `Rp ${tax.toLocaleString('id-ID')}`;
         document.getElementById('grand-total').innerText = `Rp ${grand.toLocaleString('id-ID')}`;
     }
 

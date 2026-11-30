@@ -209,8 +209,8 @@ class InvoiceController extends Controller
                 : min($subtotal, max(0, $rawDiscount));
 
             $afterDiscount = max(0, $subtotal - $discount);
-            $tax = round($afterDiscount * 0.11, 2);
-            $grandTotal = $afterDiscount + $tax;
+            $tax = 0;
+            $grandTotal = $afterDiscount;
 
             $invoice->update([
                 'subtotal' => $subtotal,
@@ -265,8 +265,8 @@ class InvoiceController extends Controller
                 : min($subtotal, max(0, $rawDiscount));
 
             $afterDiscount = max(0, $subtotal - $discount);
-            $tax = round($afterDiscount * 0.11, 2);
-            $grandTotal = $afterDiscount + $tax;
+            $tax = 0;
+            $grandTotal = $afterDiscount;
 
             $validated['discount'] = $discount;
             $validated['tax'] = $tax;
