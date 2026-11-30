@@ -173,18 +173,36 @@
 
         {{-- Section 2: Item Barang --}}
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 class="text-base font-black text-[#0B2D6B] flex items-center gap-2">
                     <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-[#0B2D6B] text-white text-xs">2</span>
                     Daftar Item Produk &amp; Pelapis Cat
                 </h2>
-                <button type="button" id="add-row"
-                        class="inline-flex items-center gap-1.5 rounded-xl bg-[#0B2D6B] px-4 py-2 text-xs font-black text-white hover:bg-[#09245a] transition">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    Tambah Baris
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-1.5">
+                        <span class="text-[11px] font-black uppercase tracking-wide text-[#0B2D6B]">Harga Wilayah:</span>
+                        <select id="price-region" onchange="onPriceRegionChange()"
+                                class="rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
+                            <option value="jatim">Jawa Timur (Normal)</option>
+                            <option value="bali">Bali (+5%)</option>
+                            <option value="custom">Custom (+%)</option>
+                        </select>
+                        <div id="custom-markup-wrap" class="hidden items-center gap-1">
+                            <span class="text-xs font-bold text-[#0B2D6B]">+</span>
+                            <input type="number" id="custom-markup-percent" value="5" min="0" step="0.5"
+                                   oninput="applyPriceRegionToAllRows()"
+                                   class="w-16 rounded-lg border border-blue-200 bg-white px-2 py-1 text-right text-xs font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
+                            <span class="text-xs font-bold text-[#0B2D6B]">%</span>
+                        </div>
+                    </div>
+                    <button type="button" id="add-row"
+                            class="inline-flex items-center gap-1.5 rounded-xl bg-[#0B2D6B] px-4 py-2 text-xs font-black text-white hover:bg-[#09245a] transition">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Tambah Baris
+                    </button>
+                </div>
             </div>
 
             <div class="overflow-x-auto rounded-xl border border-slate-200">
@@ -288,7 +306,10 @@
 
         let options = '<option value="">-- Pilih Produk Huber --</option>';
         products.forEach(p => {
-            options += `<option value="${p.id}" data-price="${p.selling_price}" data-stock="${p.stock}" data-box="${p.box_content || 1}">${p.name} (${p.size})</option>`;
+            const baliPrice = (p.bali_price && parseFloat(p.bali_price) > 0)
+                ? parseFloat(p.bali_price)
+                : Math.round((parseFloat(p.selling_price) || 0) * 1.05);
+            options += `<option value="${p.id}" data-price="${p.selling_price}" data-bali-price="${baliPrice}" data-stock="${p.stock}" data-box="${p.box_content || 1}">${p.name} (${p.size})</option>`;
         });
 
         tr.innerHTML = `
@@ -335,9 +356,50 @@
         calcTotals();
     }
 
+    function resolveRegionPrice(opt) {
+        if (!opt || !opt.value) return 0;
+        const basePrice = parseFloat(opt.dataset.price) || 0;
+        const baliPrice = parseFloat(opt.dataset.baliPrice) || Math.round(basePrice * 1.05);
+        const region = document.getElementById('price-region')?.value || 'jatim';
+
+        if (region === 'bali') {
+            return baliPrice;
+        }
+        if (region === 'custom') {
+            const pct = parseFloat(document.getElementById('custom-markup-percent')?.value) || 0;
+            return Math.round(basePrice * (1 + Math.max(0, pct) / 100));
+        }
+        return basePrice;
+    }
+
+    function onPriceRegionChange() {
+        const region = document.getElementById('price-region')?.value || 'jatim';
+        const customWrap = document.getElementById('custom-markup-wrap');
+        if (customWrap) {
+            customWrap.classList.toggle('hidden', region !== 'custom');
+            customWrap.classList.toggle('flex', region === 'custom');
+        }
+        applyPriceRegionToAllRows();
+    }
+
+    function applyPriceRegionToAllRows() {
+        document.querySelectorAll('#items-body tr').forEach(tr => {
+            const rowId = tr.id.replace('row-', '');
+            const select = tr.querySelector('select[name*="[product_id]"]');
+            if (select && select.value) {
+                const opt = select.selectedOptions[0];
+                const priceInput = document.getElementById(`price-${rowId}`);
+                if (priceInput) {
+                    priceInput.value = resolveRegionPrice(opt);
+                    calcRow(rowId);
+                }
+            }
+        });
+    }
+
     function onProductSelect(select, idx) {
         const opt = select.selectedOptions[0];
-        const price = opt ? opt.dataset.price : 0;
+        const price = resolveRegionPrice(opt);
         const stock = opt ? opt.dataset.stock : 0;
         
         document.getElementById(`price-${idx}`).value = price || 0;

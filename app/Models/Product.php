@@ -21,6 +21,7 @@ class Product extends Model
         'box_content',
         'unit_per_box',
         'selling_price',
+        'bali_price',
         'purchase_price',
         'image',
         'description',
@@ -31,11 +32,21 @@ class Product extends Model
     {
         return [
             'selling_price' => 'decimal:2',
+            'bali_price' => 'decimal:2',
             'purchase_price' => 'decimal:2',
             'stock' => 'integer',
             'box_content' => 'integer',
             'unit_per_box' => 'integer',
         ];
+    }
+
+    public function getEffectiveBaliPriceAttribute(): float
+    {
+        if ($this->bali_price !== null && (float) $this->bali_price > 0) {
+            return (float) $this->bali_price;
+        }
+
+        return (float) round((float) $this->selling_price * 1.05);
     }
 
     public function getMarginAmountAttribute(): float

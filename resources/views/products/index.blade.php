@@ -195,6 +195,7 @@
                 <div>
                     <p class="text-[10px] font-bold uppercase text-slate-400">Harga Jual</p>
                     <p class="mt-0.5 font-bold tabular-nums text-slate-800">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</p>
+                    <p class="text-[11px] font-semibold text-[#0B2D6B] tabular-nums">Bali: Rp {{ number_format($product->effective_bali_price, 0, ',', '.') }}</p>
                 </div>
                 <div>
                     <p class="text-[10px] font-bold uppercase text-slate-400">Isi/Dus</p>
@@ -290,7 +291,10 @@
                             <p class="mt-1 tabular-nums text-right text-[11px] text-slate-400">{{ $product->boxes ?? floor($product->stock / max(1,$product->box_content)) }} dus</p>
                         </td>
                         <td class="px-4 py-3.5 tabular-nums text-right whitespace-nowrap text-slate-600">{{ $product->box_content }}</td>
-                        <td class="px-4 py-3.5 tabular-nums text-right whitespace-nowrap font-bold text-slate-800">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</td>
+                        <td class="px-4 py-3.5 tabular-nums text-right whitespace-nowrap">
+                            <p class="font-bold text-slate-800">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</p>
+                            <p class="mt-0.5 text-[11px] font-semibold text-[#0B2D6B]">Bali: Rp {{ number_format($product->effective_bali_price, 0, ',', '.') }}</p>
+                        </td>
                         <td class="px-4 py-3.5 tabular-nums text-right whitespace-nowrap text-slate-600">Rp {{ number_format($product->purchase_price, 0, ',', '.') }}</td>
                         <td class="px-4 py-3.5 text-right whitespace-nowrap">
                             <p class="tabular-nums font-bold {{ $product->margin_amount >= 0 ? 'text-emerald-700' : 'text-[#D91B24]' }}">

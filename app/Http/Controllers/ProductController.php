@@ -112,11 +112,16 @@ class ProductController extends Controller
             'box_content' => 'required|integer|min:1',
             'unit_per_box' => 'nullable|integer|min:1',
             'selling_price' => 'required|numeric|min:0',
+            'bali_price' => 'nullable|numeric|min:0',
             'purchase_price' => 'required|numeric|min:0',
             'image' => 'nullable|image|max:2048',
             'description' => 'nullable|string|max:2000',
             'product_knowledge' => 'nullable|string|max:4000',
         ]);
+
+        $validated['bali_price'] = isset($validated['bali_price']) && $validated['bali_price'] !== ''
+            ? $validated['bali_price']
+            : round((float) $validated['selling_price'] * 1.05);
 
         if ($request->hasFile('image')) {
             $validated['image'] = $request->file('image')->store('products', config('filesystems.media_disk', 'public'));
@@ -150,11 +155,16 @@ class ProductController extends Controller
             'box_content' => 'required|integer|min:1',
             'unit_per_box' => 'nullable|integer|min:1',
             'selling_price' => 'required|numeric|min:0',
+            'bali_price' => 'nullable|numeric|min:0',
             'purchase_price' => 'required|numeric|min:0',
             'image' => 'nullable|image|max:2048',
             'description' => 'nullable|string|max:2000',
             'product_knowledge' => 'nullable|string|max:4000',
         ]);
+
+        $validated['bali_price'] = isset($validated['bali_price']) && $validated['bali_price'] !== ''
+            ? $validated['bali_price']
+            : round((float) $validated['selling_price'] * 1.05);
 
         if ($request->hasFile('image')) {
             $disk = config('filesystems.media_disk', 'public');
@@ -166,6 +176,9 @@ class ProductController extends Controller
             unset($validated['image']);
         }
 
+        $validated['bali_price'] = isset($validated['bali_price']) && $validated['bali_price'] !== ''
+            ? $validated['bali_price']
+            : round((float) $validated['selling_price'] * 1.05);
         $validated['unit_per_box'] = $validated['unit_per_box'] ?? $validated['box_content'];
         Brand::firstOrCreate(['name' => trim($validated['brand'])]);
         $product->update($validated);

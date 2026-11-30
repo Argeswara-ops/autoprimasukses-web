@@ -112,8 +112,22 @@
     </div>
 
     <div>
-        <label class="text-sm font-black text-slate-700">Harga Jual (Rp) <span class="text-[#D91B24]">*</span></label>
+        <label class="text-sm font-black text-slate-700">Harga Jual Jatim (Rp) <span class="text-[#D91B24]">*</span></label>
         <input type="number" id="selling-price" step="0.01" name="selling_price" value="{{ old('selling_price', $product->selling_price ?? '') }}" required
+               oninput="const bp = document.getElementById('bali-price'); if (bp && !bp.dataset.manual) { bp.value = Math.round((parseFloat(this.value) || 0) * 1.05); }"
+               class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm tabular-nums focus:border-[#0B2D6B] focus:ring-4 focus:ring-blue-100 outline-none">
+    </div>
+
+    <div>
+        <div class="flex items-center justify-between">
+            <label class="text-sm font-black text-slate-700">Harga Bali (+5% Jatim) (Rp)</label>
+            <button type="button"
+                    onclick="const sp = parseFloat(document.getElementById('selling-price').value) || 0; const bp = document.getElementById('bali-price'); bp.value = Math.round(sp * 1.05); delete bp.dataset.manual;"
+                    class="text-[11px] font-bold text-[#0B2D6B] hover:underline">Hitung +5%</button>
+        </div>
+        <input type="number" id="bali-price" step="0.01" name="bali_price" value="{{ old('bali_price', $product->bali_price ?? (isset($product) ? round((float) $product->selling_price * 1.05) : '')) }}"
+               oninput="this.dataset.manual = '1'"
+               placeholder="Otomatis +5% dari harga Jatim"
                class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm tabular-nums focus:border-[#0B2D6B] focus:ring-4 focus:ring-blue-100 outline-none">
     </div>
 
