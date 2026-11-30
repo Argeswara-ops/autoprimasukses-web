@@ -420,10 +420,29 @@
         const q = (query || '').trim().toLowerCase();
         if (!q) return products.slice(0, 30);
         const terms = q.split(/\s+/);
-        return products.filter(p => {
-            const hay = `${p.name || ''} ${p.size || ''} ${p.brand || ''} ${p.sku || ''} ${p.category || ''}`.toLowerCase();
-            return terms.every(t => hay.includes(t));
-        }).slice(0, 30);
+
+        const scored = [];
+        for (const p of products) {
+            const name = (p.name || '').toLowerCase();
+            const size = (p.size || '').toLowerCase();
+            const brand = (p.brand || '').toLowerCase();
+            const sku = (p.sku || '').toLowerCase();
+            const category = (p.category || '').toLowerCase();
+            const hay = `${name} ${size} ${brand} ${sku} ${category}`;
+
+            if (!terms.every(t => hay.includes(t))) continue;
+
+            let score = 4;
+            if (name.startsWith(q)) score = 0;
+            else if (name.includes(q)) score = 1;
+            else if (terms.every(t => name.includes(t))) score = 2;
+            else if (terms.some(t => sku.includes(t) || brand.includes(t) || size.includes(t))) score = 3;
+
+            scored.push({ p, score });
+        }
+
+        scored.sort((a, b) => a.score - b.score || (a.p.name || '').localeCompare(b.p.name || ''));
+        return scored.slice(0, 30).map(item => item.p);
     }
 
     let dropdownCloseTimer = null;

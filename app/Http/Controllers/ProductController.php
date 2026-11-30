@@ -62,7 +62,14 @@ class ProductController extends Controller
             ->when($stockStatus === 'empty', fn ($query) => $query->where('stock', '<=', 0))
             ->when($sort === 'stock_desc', fn ($query) => $query->orderByDesc('stock')->orderBy('name'))
             ->when($sort === 'stock_asc', fn ($query) => $query->orderBy('stock')->orderBy('name'))
-            ->when(! in_array($sort, ['stock_desc', 'stock_asc'], true), fn ($query) => $query->orderBy('category')->orderBy('brand')->orderBy('name'))
+            ->when(! in_array($sort, ['stock_desc', 'stock_asc'], true) && $search !== '', function ($query) use ($search) {
+                $qLower = mb_strtolower($search);
+                $query->orderByRaw(
+                    "CASE WHEN LOWER(COALESCE(name, '')) LIKE ? THEN 0 WHEN LOWER(COALESCE(name, '')) LIKE ? THEN 1 WHEN LOWER(COALESCE(sku, '')) LIKE ? THEN 2 ELSE 3 END ASC",
+                    [$qLower.'%', '%'.$qLower.'%', '%'.$qLower.'%']
+                )->orderBy('name');
+            })
+            ->when(! in_array($sort, ['stock_desc', 'stock_asc'], true) && $search === '', fn ($query) => $query->orderBy('category')->orderBy('brand')->orderBy('name'))
             ->paginate($perPage)
             ->withQueryString();
 

@@ -15,9 +15,14 @@ class PublicController extends Controller
     {
         $setting = HomepageSetting::current();
         $products = Product::query()
-            ->orderBy('brand')
-            ->orderBy('category')
-            ->orderBy('name')
+            ->when($search !== '', function ($query) use ($search) {
+                $qLower = mb_strtolower($search);
+                $query->orderByRaw(
+                    "CASE WHEN LOWER(COALESCE(name, '')) LIKE ? THEN 0 WHEN LOWER(COALESCE(name, '')) LIKE ? THEN 1 WHEN LOWER(COALESCE(sku, '')) LIKE ? THEN 2 ELSE 3 END ASC",
+                    [$qLower.'%', '%'.$qLower.'%', '%'.$qLower.'%']
+                )->orderBy('name');
+            })
+            ->when($search === '', fn ($query) => $query->orderBy('brand')->orderBy('category')->orderBy('name'))
             ->get();
 
         $catalog = $products
@@ -57,9 +62,14 @@ class PublicController extends Controller
                     });
                 }
             })
-            ->orderBy('brand')
-            ->orderBy('category')
-            ->orderBy('name')
+            ->when($search !== '', function ($query) use ($search) {
+                $qLower = mb_strtolower($search);
+                $query->orderByRaw(
+                    "CASE WHEN LOWER(COALESCE(name, '')) LIKE ? THEN 0 WHEN LOWER(COALESCE(name, '')) LIKE ? THEN 1 WHEN LOWER(COALESCE(sku, '')) LIKE ? THEN 2 ELSE 3 END ASC",
+                    [$qLower.'%', '%'.$qLower.'%', '%'.$qLower.'%']
+                )->orderBy('name');
+            })
+            ->when($search === '', fn ($query) => $query->orderBy('brand')->orderBy('category')->orderBy('name'))
             ->get();
 
         if ($category !== '') {
