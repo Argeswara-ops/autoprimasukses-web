@@ -36,7 +36,7 @@
             width: 100%;
             max-width: 210mm;
             min-height: 140mm;
-            max-height: 142mm;
+            height: auto;
             margin: 0 auto;
             background: #ffffff;
             padding: 6mm 8mm;
@@ -115,7 +115,7 @@
         table.items-table thead th:last-child { border-right: none; }
         table.items-table thead th.right { text-align: right; }
         table.items-table thead th.center { text-align: center; }
-        table.items-table tbody tr { border-bottom: 1px solid #000000; }
+        table.items-table tbody tr { border-bottom: 1px solid #000000; page-break-inside: avoid; }
         table.items-table tbody td {
             padding: 5px 7px;
             font-size: 13px;
@@ -137,6 +137,7 @@
             gap: 10px;
             margin-bottom: 8px;
             align-items: start;
+            page-break-inside: avoid;
         }
         .bank-box {
             border: 1px solid #000000;
@@ -205,7 +206,7 @@
             .sheet {
                 max-width: none;
                 min-height: 0;
-                max-height: 136mm;
+                height: auto;
                 margin: 0;
                 padding: 0;
                 box-shadow: none;
