@@ -308,7 +308,7 @@
             <p>*No. Faktur: {{ $invoice->invoice_number }}</p>
             @else
             <p class="bank-title">Transfer Bank: BCA 018-453-8373</p>
-            <p>a/n PT AUTO PRIMA SUKSES</p>
+            <p>a/n ARGESWARA PRADANA KARAMULLAH</p>
             <p>*Cantumkan No. Faktur: {{ $invoice->invoice_number }}</p>
             @endif
         </div>

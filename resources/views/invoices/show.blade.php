@@ -274,7 +274,7 @@
                         </div>
                         <div class="flex justify-between items-center">
                             <span class="text-slate-400 font-bold">Atas Nama:</span>
-                            <strong class="text-slate-900 font-black">PT AUTO PRIMA SUKSES</strong>
+                            <strong class="text-slate-900 font-black">ARGESWARA PRADANA KARAMULLAH</strong>
                         </div>
                         <div class="flex justify-between items-center border-t border-slate-100 pt-2">
                             <span class="text-slate-400 font-bold">Nomor Rekening:</span>
