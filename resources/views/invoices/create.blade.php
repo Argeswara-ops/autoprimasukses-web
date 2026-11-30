@@ -286,9 +286,16 @@
     </form>
 </div>
 
+{{-- Floating Searchable Product Dropdown --}}
+<div id="product-dropdown"
+     class="fixed z-50 hidden max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl divide-y divide-slate-100">
+</div>
+
 <script>
     const products = @json($products);
+    const productsById = Object.fromEntries(products.map(p => [String(p.id), p]));
     let rowIdx = 0;
+    let activeSearchRow = null;
 
     function setDueDate(days) {
         const transInput = document.getElementById('transaction_date');
@@ -298,46 +305,51 @@
         dueInput.value = baseDate.toISOString().split('T')[0];
     }
 
-    function addRow() {
+    function addRow(focusSearch = false) {
         const tbody = document.getElementById('items-body');
+        const currentIdx = rowIdx;
         const tr = document.createElement('tr');
         tr.className = 'text-sm text-slate-700';
-        tr.id = `row-${rowIdx}`;
-
-        let options = '<option value="">-- Pilih Produk Huber --</option>';
-        products.forEach(p => {
-            const baliPrice = (p.bali_price && parseFloat(p.bali_price) > 0)
-                ? parseFloat(p.bali_price)
-                : Math.round((parseFloat(p.selling_price) || 0) * 1.05);
-            options += `<option value="${p.id}" data-price="${p.selling_price}" data-bali-price="${baliPrice}" data-stock="${p.stock}" data-box="${p.box_content || 1}">${p.name} (${p.size})</option>`;
-        });
+        tr.id = `row-${currentIdx}`;
 
         tr.innerHTML = `
             <td class="px-4 py-3">
-                <select name="items[${rowIdx}][product_id]" required
-                        onchange="onProductSelect(this, ${rowIdx})"
-                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0B2D6B] outline-none">
-                    ${options}
-                </select>
+                <input type="hidden" name="items[${currentIdx}][product_id]" id="product-id-${currentIdx}">
+                <div class="relative">
+                    <input type="text"
+                           id="product-search-${currentIdx}"
+                           autocomplete="off"
+                           placeholder="Ketik nama, ukuran, atau SKU..."
+                           onfocus="openProductDropdown(${currentIdx})"
+                           oninput="onProductSearchInput(${currentIdx})"
+                           onkeydown="onProductSearchKeydown(event, ${currentIdx})"
+                           onblur="scheduleCloseProductDropdown()"
+                           class="w-full rounded-xl border border-slate-300 bg-white pl-3 pr-8 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0B2D6B] outline-none">
+                    <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </span>
+                </div>
             </td>
-            <td class="px-3 py-3 text-right tabular-nums text-xs font-bold text-slate-500" id="stock-${rowIdx}">
+            <td class="px-3 py-3 text-right tabular-nums text-xs font-bold text-slate-500" id="stock-${currentIdx}">
                 —
             </td>
             <td class="px-3 py-3 text-right">
-                <input type="number" min="1" value="1" name="items[${rowIdx}][quantity]" required
-                       oninput="calcRow(${rowIdx})"
+                <input type="number" min="1" value="1" name="items[${currentIdx}][quantity]" required
+                       oninput="calcRow(${currentIdx})"
                        class="w-20 rounded-xl border border-slate-300 px-2 py-1.5 text-right text-sm font-bold tabular-nums focus:border-[#0B2D6B] outline-none">
             </td>
             <td class="px-4 py-3 text-right">
-                <input type="number" min="0" step="1000" name="items[${rowIdx}][price]"
-                       oninput="calcRow(${rowIdx})"
-                       class="w-32 rounded-xl border border-slate-300 px-3 py-1.5 text-right text-sm font-bold tabular-nums focus:border-[#0B2D6B] outline-none" id="price-${rowIdx}">
+                <input type="number" min="0" step="1000" name="items[${currentIdx}][price]"
+                       oninput="calcRow(${currentIdx})"
+                       class="w-32 rounded-xl border border-slate-300 px-3 py-1.5 text-right text-sm font-bold tabular-nums focus:border-[#0B2D6B] outline-none" id="price-${currentIdx}">
             </td>
-            <td class="px-4 py-3 text-right font-black tabular-nums text-slate-800" id="subtotal-${rowIdx}">
+            <td class="px-4 py-3 text-right font-black tabular-nums text-slate-800" id="subtotal-${currentIdx}">
                 Rp 0
             </td>
             <td class="px-3 py-3 text-center">
-                <button type="button" onclick="removeRow(${rowIdx})"
+                <button type="button" onclick="removeRow(${currentIdx})"
                         class="rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-[#D91B24] transition">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -348,18 +360,25 @@
 
         tbody.appendChild(tr);
         rowIdx++;
+
+        if (focusSearch) {
+            setTimeout(() => document.getElementById(`product-search-${currentIdx}`)?.focus(), 20);
+        }
     }
 
     function removeRow(idx) {
         const row = document.getElementById(`row-${idx}`);
         if (row) row.remove();
+        hideProductDropdown();
         calcTotals();
     }
 
-    function resolveRegionPrice(opt) {
-        if (!opt || !opt.value) return 0;
-        const basePrice = parseFloat(opt.dataset.price) || 0;
-        const baliPrice = parseFloat(opt.dataset.baliPrice) || Math.round(basePrice * 1.05);
+    function resolveRegionPrice(product) {
+        if (!product) return 0;
+        const basePrice = parseFloat(product.selling_price) || 0;
+        const baliPrice = (product.bali_price && parseFloat(product.bali_price) > 0)
+            ? parseFloat(product.bali_price)
+            : Math.round(basePrice * 1.05);
         const region = document.getElementById('price-region')?.value || 'jatim';
 
         if (region === 'bali') {
@@ -385,26 +404,119 @@
     function applyPriceRegionToAllRows() {
         document.querySelectorAll('#items-body tr').forEach(tr => {
             const rowId = tr.id.replace('row-', '');
-            const select = tr.querySelector('select[name*="[product_id]"]');
-            if (select && select.value) {
-                const opt = select.selectedOptions[0];
+            const productId = document.getElementById(`product-id-${rowId}`)?.value;
+            const product = productId ? productsById[String(productId)] : null;
+            if (product) {
                 const priceInput = document.getElementById(`price-${rowId}`);
                 if (priceInput) {
-                    priceInput.value = resolveRegionPrice(opt);
+                    priceInput.value = resolveRegionPrice(product);
                     calcRow(rowId);
                 }
             }
         });
     }
 
-    function onProductSelect(select, idx) {
-        const opt = select.selectedOptions[0];
-        const price = resolveRegionPrice(opt);
-        const stock = opt ? opt.dataset.stock : 0;
-        
+    function filterProducts(query) {
+        const q = (query || '').trim().toLowerCase();
+        if (!q) return products.slice(0, 30);
+        const terms = q.split(/\s+/);
+        return products.filter(p => {
+            const hay = `${p.name || ''} ${p.size || ''} ${p.brand || ''} ${p.sku || ''} ${p.category || ''}`.toLowerCase();
+            return terms.every(t => hay.includes(t));
+        }).slice(0, 30);
+    }
+
+    let dropdownCloseTimer = null;
+
+    function openProductDropdown(idx) {
+        clearTimeout(dropdownCloseTimer);
+        activeSearchRow = idx;
+        renderProductDropdown(idx);
+    }
+
+    function onProductSearchInput(idx) {
+        const hiddenId = document.getElementById(`product-id-${idx}`);
+        if (hiddenId) hiddenId.value = '';
+        openProductDropdown(idx);
+    }
+
+    function onProductSearchKeydown(event, idx) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            const searchEl = document.getElementById(`product-search-${idx}`);
+            const matches = filterProducts(searchEl?.value || '');
+            if (matches.length > 0) {
+                selectProductForRow(idx, matches[0].id);
+            }
+        } else if (event.key === 'Escape') {
+            hideProductDropdown();
+        }
+    }
+
+    function scheduleCloseProductDropdown() {
+        dropdownCloseTimer = setTimeout(hideProductDropdown, 180);
+    }
+
+    function hideProductDropdown() {
+        const dd = document.getElementById('product-dropdown');
+        if (dd) dd.classList.add('hidden');
+        activeSearchRow = null;
+    }
+
+    function renderProductDropdown(idx) {
+        const input = document.getElementById(`product-search-${idx}`);
+        const dd = document.getElementById('product-dropdown');
+        if (!input || !dd) return;
+
+        const rect = input.getBoundingClientRect();
+        dd.style.left = `${rect.left}px`;
+        dd.style.top = `${rect.bottom + 4}px`;
+        dd.style.width = `${Math.max(rect.width, 300)}px`;
+
+        const matches = filterProducts(input.value);
+        if (matches.length === 0) {
+            dd.innerHTML = '<div class="px-4 py-3 text-xs font-semibold text-slate-400">Produk tidak ditemukan. Coba kata kunci lain.</div>';
+        } else {
+            dd.innerHTML = matches.map(p => {
+                const price = resolveRegionPrice(p);
+                return `
+                    <button type="button"
+                            onmousedown="event.preventDefault(); selectProductForRow(${idx}, ${p.id})"
+                            class="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-blue-50 transition">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.name)} <span class="text-[#0B2D6B]">(${escapeHtml(p.size || '-')})</span></p>
+                            <p class="text-[11px] text-slate-400 truncate">${escapeHtml(p.brand || '')}${p.sku ? ' · SKU: ' + escapeHtml(p.sku) : ''} · Stok: ${p.stock || 0} pcs</p>
+                        </div>
+                        <span class="shrink-0 text-xs font-black tabular-nums text-[#0B2D6B]">Rp ${price.toLocaleString('id-ID')}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+        dd.classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function selectProductForRow(idx, productId) {
+        const product = productsById[String(productId)];
+        if (!product) return;
+
+        const hiddenId = document.getElementById(`product-id-${idx}`);
+        const searchEl = document.getElementById(`product-search-${idx}`);
+        if (hiddenId) hiddenId.value = product.id;
+        if (searchEl) searchEl.value = `${product.name} (${product.size || '-'})`;
+
+        const price = resolveRegionPrice(product);
         document.getElementById(`price-${idx}`).value = price || 0;
-        document.getElementById(`stock-${idx}`).innerText = `${stock || 0} pcs`;
+        document.getElementById(`stock-${idx}`).innerText = `${product.stock || 0} pcs`;
         calcRow(idx);
+        hideProductDropdown();
     }
 
     function calcRow(idx) {
@@ -453,9 +565,32 @@
         }
     }
 
-    document.getElementById('add-row').addEventListener('click', addRow);
+    document.getElementById('add-row').addEventListener('click', () => addRow(true));
     document.getElementById('discount').addEventListener('input', calcTotals);
     document.getElementById('discount_type')?.addEventListener('change', calcTotals);
+
+    document.getElementById('invoice-form')?.addEventListener('submit', (e) => {
+        const rows = document.querySelectorAll('#items-body tr');
+        for (const tr of rows) {
+            const rowId = tr.id.replace('row-', '');
+            const hiddenId = document.getElementById(`product-id-${rowId}`);
+            const searchEl = document.getElementById(`product-search-${rowId}`);
+            if (!hiddenId || !hiddenId.value) {
+                e.preventDefault();
+                searchEl?.focus();
+                openProductDropdown(rowId);
+                return;
+            }
+        }
+    });
+
+    window.addEventListener('resize', hideProductDropdown);
+    window.addEventListener('scroll', (e) => {
+        const dd = document.getElementById('product-dropdown');
+        if (dd && !dd.contains(e.target)) {
+            hideProductDropdown();
+        }
+    }, true);
 
     const customerSelect = document.getElementById('customer_select');
     const saveCustomerWrap = document.getElementById('save-customer-wrap');
