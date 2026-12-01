@@ -3,7 +3,12 @@
 @section('content')
 
 {{-- ===== HERO ===== --}}
-<section id="beranda" class="aps-hero-enter relative overflow-hidden rounded-[2rem] border-t-4 border-[#D91B24] bg-gradient-to-br from-[#0B2D6B] to-[#071E4A] px-6 py-16 text-white shadow-2xl sm:px-10 lg:px-14 lg:py-24">
+<section id="beranda" class="aps-hero-enter relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0B2D6B] to-[#071E4A] px-6 pt-14 pb-20 text-white shadow-2xl sm:px-10 lg:px-14 lg:pt-20 lg:pb-24">
+    {{-- Subtle Non-Overlapping APS Swoosh Accent Along Bottom Edge --}}
+    <svg class="pointer-events-none absolute bottom-0 left-0 h-14 w-full sm:h-16" viewBox="0 0 1200 80" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M0 80 C 320 18, 760 12, 1200 42 L 1200 80 Z" fill="#D91B24"/>
+        <path d="M0 80 C 360 36, 780 30, 1200 58 L 1200 80 Z" fill="#FFFFFF" fill-opacity="0.14"/>
+    </svg>
     <div class="relative grid items-center gap-10 lg:grid-cols-[1.4fr_0.6fr]">
         <div>
             <div class="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-4 py-1.5">
