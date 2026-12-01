@@ -194,6 +194,25 @@
             iconOpen.classList.toggle('hidden');
             iconClose.classList.toggle('hidden');
         });
+
+        // Smooth scroll-reveal observer
+        (function () {
+            const els = document.querySelectorAll('.aps-reveal');
+            if (!els.length) return;
+            if (!('IntersectionObserver' in window)) {
+                els.forEach(el => el.classList.add('is-visible'));
+                return;
+            }
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+            els.forEach(el => observer.observe(el));
+        })();
     </script>
 
     {{-- Global Confirmation Modal & Floating Toast Notification --}}

@@ -3,7 +3,7 @@
 @section('content')
 
 {{-- Search Header --}}
-<section class="rounded-[2rem] bg-[#0B2D6B] px-6 py-12 text-white sm:px-10">
+<section class="aps-hero-enter rounded-[2rem] bg-[#0B2D6B] px-6 py-12 text-white sm:px-10">
     <p class="text-xs font-bold uppercase tracking-[0.25em] text-blue-200">{{ $setting->catalog_badge }}</p>
     <h1 class="mt-3 text-4xl font-black">{{ $setting->catalog_title }}</h1>
     <p class="mt-2 text-blue-100 text-sm">{{ $setting->catalog_description }}</p>
@@ -76,7 +76,7 @@
         <div class="mt-4 grid gap-4 lg:grid-cols-2">
             @foreach($seriesList as $seriesName => $items)
             <a href="{{ route('catalog.show', $items->first()) }}"
-               class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5 hover:border-[#0B2D6B] hover:bg-blue-50/40 hover:shadow-md transition cursor-pointer">
+               class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5 hover:-translate-y-1 hover:border-[#0B2D6B] hover:bg-blue-50/40 hover:shadow-md transition duration-200 cursor-pointer">
                 <div>
                     <div class="flex items-start gap-4">
                         @php($catalogImage = $items->first(fn ($item) => $item->image && ! str_starts_with($item->image, 'images/')) ?? $items->first(fn ($item) => $item->image) ?? $items->first())

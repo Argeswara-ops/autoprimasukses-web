@@ -80,3 +80,61 @@
         background: rgba(255, 255, 255, 0.45);
     }
 }
+
+/* Smooth GPU-accelerated public animations */
+@keyframes apsFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes apsFloatSlow {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+.aps-hero-enter {
+    animation: apsFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aps-float-slow {
+    animation: apsFloatSlow 4.5s ease-in-out infinite;
+}
+
+.aps-reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aps-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.aps-delay-1 { transition-delay: 80ms; }
+.aps-delay-2 { transition-delay: 160ms; }
+.aps-delay-3 { transition-delay: 240ms; }
+.aps-delay-4 { transition-delay: 320ms; }
+.aps-delay-5 { transition-delay: 400ms; }
+
+@media (prefers-reduced-motion: reduce) {
+    .aps-hero-enter,
+    .aps-float-slow {
+        animation: none !important;
+    }
+    .aps-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}
