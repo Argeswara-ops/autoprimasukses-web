@@ -221,8 +221,8 @@
             <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5">
                 <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
                     <span class="text-[11px] font-black uppercase tracking-wide text-[#0B2D6B]">Tambah Paket Set (ltset):</span>
-                    <select id="set-package-select"
-                            class="min-w-[240px] flex-1 max-w-md rounded-lg border border-slate-300 bg-white pl-3 pr-8 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
+                    <select id="set-package-select" onchange="onSetPackageSelect()"
+                            class="min-w-[220px] flex-1 max-w-md rounded-lg border border-slate-300 bg-white pl-3 pr-8 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
                         <option value="">-- Pilih Paket Set (otomatis masuk komponen + hardener) --</option>
                         <option value="epoxy_filler_ef">HUBER Epoxy Filler (4:1) Grey 009 — 1.00 ltset (Rp 101.000)</option>
                         <option value="epoxy_primer_1l">HUBER Epoxy Primer (4:1) Grey 009 — 1.00 ltset (Rp 116.000)</option>
@@ -236,6 +236,8 @@
                     </select>
                     <input type="number" id="set-package-qty" value="1" min="1"
                            class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-right text-xs font-bold text-slate-800 outline-none focus:border-[#0B2D6B]" title="Jumlah Set">
+                    <input type="number" id="set-package-price" min="0" step="any" placeholder="Harga/Set (Rp)"
+                           class="w-32 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-right text-xs font-bold text-slate-800 outline-none focus:border-[#0B2D6B]" title="Harga per 1 Set (bisa diubah sendiri)">
                     <button type="button" onclick="addProductSetPackage()"
                             class="rounded-lg bg-[#D91B24] px-3 py-1.5 text-xs font-black text-white hover:bg-red-700 transition">
                         + Tambah Set
@@ -585,32 +587,58 @@
         }) || null;
     }
 
+    const SET_PACKAGE_DEFS = {
+        epoxy_filler_ef: [['filler ef', '0.8'], ['hardener'], ['filler ef', 'hardener', '0.2'], []],
+        epoxy_primer_1l: [['epoxy primer', '0.8'], ['hardener', 'fd', 'filler'], ['epoxy', 'hardener', '0.2'], ['fd', 'filler']],
+        epoxy_primer_025l: [['epoxy primer', '0.2'], ['hardener', 'fd', 'filler'], ['epoxy', 'hardener', '0.05'], ['fd', 'filler']],
+        epoxy_fd: [['epoxy fd', '0.8'], ['hardener'], ['epoxy fd', 'hardener', '0.2'], []],
+        pu_qs_401: [['qs 401', '0.8'], ['hardener'], ['qs 401', 'hardener', '0.2'], []],
+        clear_lc_001: [['lc 001', '0.8'], ['hardener'], ['lc 001', 'hardener', '0.2'], []],
+        clear_gp_101: [['gp 101', '0.8'], ['hardener'], ['gp 101', 'hardener', '0.2'], []],
+        clear_ms_201: [['ms 201', '1 lt'], ['hardener'], ['ms 201', 'hardener', '0.5'], []],
+        pu_clear_doff: [['clear doff', '0.8'], ['hardener'], ['clear doff', 'hardener', '0.2'], []],
+    };
+
+    function resolveSetPackagePair(key) {
+        const def = SET_PACKAGE_DEFS[key];
+        if (!def) return null;
+        const baseProd = findProductByKeywords(def[0], def[1]);
+        const hardProd = findProductByKeywords(def[2], def[3] || []);
+        if (!baseProd || !hardProd) return null;
+        return { baseProd, hardProd };
+    }
+
+    function onSetPackageSelect() {
+        const key = document.getElementById('set-package-select')?.value || '';
+        const priceEl = document.getElementById('set-package-price');
+        if (!priceEl) return;
+        const pair = resolveSetPackagePair(key);
+        if (!pair) {
+            priceEl.value = '';
+            return;
+        }
+        priceEl.value = resolveRegionPrice(pair.baseProd) + resolveRegionPrice(pair.hardProd);
+    }
+
     function addProductSetPackage() {
         const key = document.getElementById('set-package-select')?.value || '';
         const qty = Math.max(1, parseInt(document.getElementById('set-package-qty')?.value || '1', 10));
         if (!key) return;
 
-        const defs = {
-            epoxy_filler_ef: [['filler ef', '0.8'], ['hardener'], ['filler ef', 'hardener', '0.2'], []],
-            epoxy_primer_1l: [['epoxy primer', '0.8'], ['hardener', 'fd', 'filler'], ['epoxy', 'hardener', '0.2'], ['fd', 'filler']],
-            epoxy_primer_025l: [['epoxy primer', '0.2'], ['hardener', 'fd', 'filler'], ['epoxy', 'hardener', '0.05'], ['fd', 'filler']],
-            epoxy_fd: [['epoxy fd', '0.8'], ['hardener'], ['epoxy fd', 'hardener', '0.2'], []],
-            pu_qs_401: [['qs 401', '0.8'], ['hardener'], ['qs 401', 'hardener', '0.2'], []],
-            clear_lc_001: [['lc 001', '0.8'], ['hardener'], ['lc 001', 'hardener', '0.2'], []],
-            clear_gp_101: [['gp 101', '0.8'], ['hardener'], ['gp 101', 'hardener', '0.2'], []],
-            clear_ms_201: [['ms 201', '1 lt'], ['hardener'], ['ms 201', 'hardener', '0.5'], []],
-            pu_clear_doff: [['clear doff', '0.8'], ['hardener'], ['clear doff', 'hardener', '0.2'], []],
-        };
-
-        const def = defs[key];
-        if (!def) return;
-
-        const baseProd = findProductByKeywords(def[0], def[1]);
-        const hardProd = findProductByKeywords(def[2], def[3] || []);
-        if (!baseProd || !hardProd) {
+        const pair = resolveSetPackagePair(key);
+        if (!pair) {
             alert('Komponen set belum lengkap di daftar produk.');
             return;
         }
+        const { baseProd, hardProd } = pair;
+
+        const defaultHardPrice = resolveRegionPrice(hardProd);
+        const defaultSetPrice = resolveRegionPrice(baseProd) + defaultHardPrice;
+        const rawSetPrice = parseFloat(document.getElementById('set-package-price')?.value);
+        const targetSetPrice = (!isNaN(rawSetPrice) && rawSetPrice >= 0) ? rawSetPrice : defaultSetPrice;
+
+        const hardPrice = targetSetPrice >= defaultHardPrice ? defaultHardPrice : 0;
+        const basePrice = Math.max(0, targetSetPrice - hardPrice);
 
         // Remove single empty placeholder row if untouched
         const rows = document.querySelectorAll('#items-body tr');
@@ -621,16 +649,23 @@
             }
         }
 
-        [baseProd, hardProd].forEach(prod => {
+        [
+            { prod: baseProd, price: basePrice },
+            { prod: hardProd, price: hardPrice },
+        ].forEach(({ prod, price }) => {
             const newIdx = addRow(false);
             selectProductForRow(newIdx, prod.id);
             const tr = document.getElementById(`row-${newIdx}`);
             const qtyInput = tr?.querySelector('input[name*="[quantity]"]');
             if (qtyInput) qtyInput.value = qty;
+            const priceInput = document.getElementById(`price-${newIdx}`);
+            if (priceInput) priceInput.value = price;
             calcRow(newIdx);
         });
 
         document.getElementById('set-package-select').value = '';
+        const priceEl = document.getElementById('set-package-price');
+        if (priceEl) priceEl.value = '';
         if (typeof saveInvoiceDraft === 'function') saveInvoiceDraft();
     }
 
