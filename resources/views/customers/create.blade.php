@@ -7,7 +7,7 @@
         <h1 class="mt-1 text-3xl font-black text-[#0B2D6B]">Tambah Pelanggan</h1>
     </div>
 
-    <form action="{{ route('customers.store') }}" method="POST"
+    <form action="{{ route('customers.store') }}" method="POST" autocomplete="off"
           class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         @csrf
         @include('customers._form')

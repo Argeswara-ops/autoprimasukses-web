@@ -179,72 +179,110 @@
                 </div>
                 <div class="flex items-center gap-3">
                     {{-- Notification Bell --}}
-                    <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+                    @php
+                        $notifItems = $adminNotifications ?? [];
+                        $notifInitialUnread = $adminUnreadCount ?? 0;
+                    @endphp
+                    <div class="relative"
+                         x-data="{
+                            open: false,
+                            items: @js($notifItems),
+                            get unreadCount() {
+                                return this.items.filter(i => !i.read).length;
+                            },
+                            async postNotif(url, payload) {
+                                try {
+                                    await fetch(url, {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '',
+                                            'Accept': 'application/json',
+                                        },
+                                        body: JSON.stringify(payload),
+                                    });
+                                } catch (e) {}
+                            },
+                            markAllRead() {
+                                const keys = this.items.map(i => i.key);
+                                this.items = this.items.map(i => ({ ...i, read: true }));
+                                this.postNotif('{{ route('notifications.read_all') }}', { keys });
+                            },
+                            dismissOne(key) {
+                                this.items = this.items.filter(i => i.key !== key);
+                                this.postNotif('{{ route('notifications.dismiss') }}', { key });
+                            },
+                            dismissAll() {
+                                const keys = this.items.map(i => i.key);
+                                this.items = [];
+                                this.postNotif('{{ route('notifications.dismiss_all') }}', { keys });
+                            }
+                         }"
+                         @click.outside="open = false">
                         <button type="button" @click="open = !open"
                                 class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50/70 text-slate-600 hover:bg-slate-100 hover:text-[#0B2D6B] transition"
                                 title="Notifikasi Jatuh Tempo & Akun">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                             </svg>
-                            @if(($adminNotifCount ?? 0) > 0)
-                                <span class="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#D91B24] px-1 text-[10px] font-black text-white">
-                                    {{ $adminNotifCount > 99 ? '99+' : $adminNotifCount }}
-                                </span>
-                            @endif
+                            <span x-show="unreadCount > 0" x-cloak
+                                  x-text="unreadCount > 99 ? '99+' : unreadCount"
+                                  class="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#D91B24] px-1 text-[10px] font-black text-white">
+                            </span>
                         </button>
 
                         <div x-show="open" x-cloak x-transition
                              class="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-2xl z-50 overflow-hidden">
-                            <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-3">
-                                <p class="text-xs font-black uppercase tracking-wider text-[#0B2D6B]">Notifikasi Sistem</p>
-                                <span class="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-[#0B2D6B]">{{ $adminNotifCount ?? 0 }} info</span>
+                            <div class="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3">
+                                <div class="flex items-center gap-2">
+                                    <p class="text-xs font-black uppercase tracking-wider text-[#0B2D6B]">Notifikasi Sistem</p>
+                                    <span class="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-[#0B2D6B]"
+                                          x-text="items.length + ' info'"></span>
+                                </div>
+                                <div class="flex items-center gap-2" x-show="items.length > 0">
+                                    <button type="button" @click="markAllRead()" x-show="unreadCount > 0"
+                                            class="text-[11px] font-bold text-[#0B2D6B] hover:underline">
+                                        Tandai baca semua
+                                    </button>
+                                    <button type="button" @click="dismissAll()"
+                                            class="text-[11px] font-bold text-[#D91B24] hover:underline">
+                                        Hapus semua
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="max-h-96 overflow-y-auto divide-y divide-slate-100">
-                                @if(($adminDueInvoices ?? collect())->isNotEmpty())
-                                    <div class="px-4 py-2 bg-red-50/60 text-[10px] font-black uppercase tracking-wider text-[#D91B24]">
-                                        Faktur Jatuh Tempo / H-3
-                                    </div>
-                                    @foreach($adminDueInvoices as $inv)
-                                        @php
-                                            $isOverdue = $inv->due_date && $inv->due_date->lt(now()->startOfDay());
-                                        @endphp
-                                        <a href="{{ route('invoices.show', $inv) }}"
-                                           class="flex items-start justify-between gap-3 px-4 py-3 hover:bg-slate-50 transition">
-                                            <div class="min-w-0">
-                                                <p class="text-xs font-bold text-slate-900 truncate">{{ $inv->customer_name }}</p>
-                                                <p class="text-[11px] text-slate-500">{{ $inv->invoice_number }} · Rp {{ number_format($inv->grand_total ?: $inv->total, 0, ',', '.') }}</p>
+                                <template x-for="item in items" :key="item.key">
+                                    <div class="flex items-start justify-between gap-2 px-4 py-3 hover:bg-slate-50 transition"
+                                         :class="item.read ? 'opacity-65 bg-white' : 'bg-blue-50/25'">
+                                        <a :href="item.url" class="min-w-0 flex-1">
+                                            <div class="flex items-center gap-1.5">
+                                                <span x-show="!item.read" class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D91B24]"></span>
+                                                <p class="text-[10px] font-black uppercase tracking-wider"
+                                                   :class="item.group === 'due' ? 'text-[#D91B24]' : 'text-[#0B2D6B]'"
+                                                   x-text="item.group_label"></p>
                                             </div>
-                                            <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black {{ $isOverdue ? 'bg-red-100 text-[#D91B24]' : 'bg-amber-100 text-amber-800' }}">
-                                                {{ $isOverdue ? 'Lewat' : 'Tempo' }} {{ optional($inv->due_date)->format('d/m') }}
-                                            </span>
+                                            <p class="mt-0.5 text-xs font-bold text-slate-900 truncate" x-text="item.title"></p>
+                                            <p class="text-[11px] text-slate-500 truncate" x-text="item.subtitle"></p>
                                         </a>
-                                    @endforeach
-                                @endif
-
-                                @if(($adminRecentUsers ?? collect())->isNotEmpty())
-                                    <div class="px-4 py-2 bg-blue-50/60 text-[10px] font-black uppercase tracking-wider text-[#0B2D6B]">
-                                        Akun Baru (7 Hari Terakhir)
+                                        <div class="flex shrink-0 items-center gap-1.5">
+                                            <span class="rounded-full px-2 py-0.5 text-[10px] font-black"
+                                                  :class="item.badge_class"
+                                                  x-text="item.badge"></span>
+                                            <button type="button" @click.stop="dismissOne(item.key)"
+                                                    title="Hapus notifikasi ini"
+                                                    class="inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-[#D91B24] transition">
+                                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                                </svg>
+                                            </button>
+                                        </div>
                                     </div>
-                                    @foreach($adminRecentUsers as $u)
-                                        <a href="{{ auth()->user()?->isSuperAdmin() ? route('admin_users.index') : '#' }}"
-                                           class="flex items-start justify-between gap-3 px-4 py-3 hover:bg-slate-50 transition">
-                                            <div class="min-w-0">
-                                                <p class="text-xs font-bold text-slate-900 truncate">{{ $u->name }}</p>
-                                                <p class="text-[11px] text-slate-500 truncate">{{ $u->email }}</p>
-                                            </div>
-                                            <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                                                {{ $u->role_label ?? 'Admin' }}
-                                            </span>
-                                        </a>
-                                    @endforeach
-                                @endif
+                                </template>
 
-                                @if(($adminNotifCount ?? 0) === 0)
-                                    <div class="px-4 py-8 text-center text-xs font-semibold text-slate-400">
-                                        Tidak ada notifikasi jatuh tempo atau akun baru.
-                                    </div>
-                                @endif
+                                <div x-show="items.length === 0" class="px-4 py-8 text-center text-xs font-semibold text-slate-400">
+                                    Tidak ada notifikasi jatuh tempo atau akun baru.
+                                </div>
                             </div>
                         </div>
                     </div>

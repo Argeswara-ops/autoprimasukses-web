@@ -344,7 +344,7 @@
     function removeRow(idx) {
         const tbody = document.getElementById('items-body');
         if (tbody.querySelectorAll('tr').length <= 1) {
-            alert('Minimal harus ada 1 barang dalam faktur.');
+            window.showToast?.({ type: 'warning', title: 'Perhatian', message: 'Minimal harus ada 1 barang dalam faktur.' });
             return;
         }
         const row = document.getElementById(`row-${idx}`);
@@ -567,7 +567,7 @@
 
         const pair = resolveSetPackagePair(key);
         if (!pair) {
-            alert('Komponen set belum lengkap di daftar produk.');
+            window.showToast?.({ type: 'warning', title: 'Perhatian', message: 'Komponen set belum lengkap di daftar produk.' });
             return;
         }
         const { baseProd, hardProd } = pair;

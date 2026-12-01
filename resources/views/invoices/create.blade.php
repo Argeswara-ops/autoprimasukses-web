@@ -627,7 +627,7 @@
 
         const pair = resolveSetPackagePair(key);
         if (!pair) {
-            alert('Komponen set belum lengkap di daftar produk.');
+            window.showToast?.({ type: 'warning', title: 'Perhatian', message: 'Komponen set belum lengkap di daftar produk.' });
             return;
         }
         const { baseProd, hardProd } = pair;

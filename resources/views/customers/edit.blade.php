@@ -8,7 +8,7 @@
         <p class="mt-1 text-sm text-slate-500">{{ $customer->name }}</p>
     </div>
 
-    <form action="{{ route('customers.update', $customer) }}" method="POST"
+    <form action="{{ route('customers.update', $customer) }}" method="POST" autocomplete="off"
           class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         @csrf @method('PUT')
         @include('customers._form')
