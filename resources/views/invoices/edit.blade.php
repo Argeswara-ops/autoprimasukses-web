@@ -150,6 +150,33 @@
                 </div>
             </div>
 
+            {{-- Quick Add 1-Set (ltset) Helper --}}
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5">
+                <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+                    <span class="text-[11px] font-black uppercase tracking-wide text-[#0B2D6B]">Tambah Paket Set (ltset):</span>
+                    <select id="set-package-select"
+                            class="min-w-[240px] flex-1 max-w-md rounded-lg border border-slate-300 bg-white pl-3 pr-8 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-[#0B2D6B]">
+                        <option value="">-- Pilih Paket Set (otomatis masuk komponen + hardener) --</option>
+                        <option value="epoxy_filler_ef">HUBER Epoxy Filler (4:1) Grey 009 — 1.00 ltset (Rp 101.000)</option>
+                        <option value="epoxy_primer_1l">HUBER Epoxy Primer (4:1) Grey 009 — 1.00 ltset (Rp 116.000)</option>
+                        <option value="epoxy_primer_025l">HUBER Epoxy Primer (4:1) Grey 009 — 0.25 ltset (Rp 38.000)</option>
+                        <option value="epoxy_fd">HUBER Epoxy Primer FAST DRY (4:1) — 1.00 ltset (Rp 122.000)</option>
+                        <option value="pu_qs_401">HUBER PU Primer QUICK SAND (4:1) — 1.00 ltset (Rp 124.000)</option>
+                        <option value="clear_lc_001">HUBER Clear LC 001 (4:1) — 1.00 ltset (Rp 126.000)</option>
+                        <option value="clear_gp_101">HUBER Clear GP 101 (4:1) — 1.00 ltset (Rp 143.000)</option>
+                        <option value="clear_ms_201">HUBER Clear MS 201 (2:1) — 1.50 ltset (Rp 240.000)</option>
+                        <option value="pu_clear_doff">Huber PU Clear Doff KL (4:1) — 1.00 ltset (Rp 182.000)</option>
+                    </select>
+                    <input type="number" id="set-package-qty" value="1" min="1"
+                           class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-right text-xs font-bold text-slate-800 outline-none focus:border-[#0B2D6B]" title="Jumlah Set">
+                    <button type="button" onclick="addProductSetPackage()"
+                            class="rounded-lg bg-[#D91B24] px-3 py-1.5 text-xs font-black text-white hover:bg-red-700 transition">
+                        + Tambah Set
+                    </button>
+                </div>
+                <span class="text-[11px] text-slate-500">Saat dicetak otomatis digabung menjadi 1 baris <strong>ltset</strong>.</span>
+            </div>
+
             <div class="overflow-x-auto rounded-xl border border-slate-200">
                 <table class="min-w-full divide-y divide-slate-200" id="items-table">
                     <thead class="bg-slate-50">
@@ -489,6 +516,56 @@
         document.getElementById(`stock-${idx}`).innerText = `${product.stock || 0} pcs`;
         calcRow(idx);
         hideProductDropdown();
+    }
+
+    function findProductByKeywords(mustInclude, mustExclude = []) {
+        return products.find(p => {
+            const hay = `${p.name || ''} ${p.size || ''}`.toLowerCase();
+            return mustInclude.every(k => hay.includes(k)) && mustExclude.every(k => !hay.includes(k));
+        }) || null;
+    }
+
+    function addProductSetPackage() {
+        const key = document.getElementById('set-package-select')?.value || '';
+        const qty = Math.max(1, parseInt(document.getElementById('set-package-qty')?.value || '1', 10));
+        if (!key) return;
+
+        const defs = {
+            epoxy_filler_ef: [['filler ef', '0.8'], ['hardener'], ['filler ef', 'hardener', '0.2']],
+            epoxy_primer_1l: [['epoxy primer', '0.8'], ['hardener'], ['epoxy', 'hardener', '0.2']],
+            epoxy_primer_025l: [['epoxy primer', '0.2'], ['hardener'], ['epoxy', 'hardener', '0.05']],
+            epoxy_fd: [['epoxy fd', '0.8'], ['hardener'], ['epoxy fd', 'hardener', '0.2']],
+            pu_qs_401: [['qs 401', '0.8'], ['hardener'], ['qs 401', 'hardener', '0.2']],
+            clear_lc_001: [['lc 001', '0.8'], ['hardener'], ['lc 001', 'hardener', '0.2']],
+            clear_gp_101: [['gp 101', '0.8'], ['hardener'], ['gp 101', 'hardener', '0.2']],
+            clear_ms_201: [['ms 201', '1 lt'], ['hardener'], ['ms 201', 'hardener', '0.5']],
+            pu_clear_doff: [['clear doff', '0.8'], ['hardener'], ['clear doff', 'hardener', '0.2']],
+        };
+
+        const def = defs[key];
+        if (!def) return;
+
+        const baseProd = findProductByKeywords(def[0], def[1]);
+        const hardProd = findProductByKeywords(def[2], []);
+        if (!baseProd || !hardProd) {
+            alert('Komponen set belum lengkap di daftar produk.');
+            return;
+        }
+
+        const rows = document.querySelectorAll('#items-body tr');
+        if (rows.length === 1) {
+            const rId = rows[0].id.replace('row-', '');
+            if (!document.getElementById(`product-id-${rId}`)?.value) {
+                rows[0].remove();
+            }
+        }
+
+        [baseProd, hardProd].forEach(prod => {
+            const newIdx = addRow(false);
+            selectProductForRow(newIdx, prod.id, resolveRegionPrice(prod), qty);
+        });
+
+        document.getElementById('set-package-select').value = '';
     }
 
     function calcRow(idx) {
