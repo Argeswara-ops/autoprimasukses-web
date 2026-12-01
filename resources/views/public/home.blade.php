@@ -3,12 +3,23 @@
 @section('content')
 
 {{-- ===== HERO ===== --}}
-<section id="beranda" class="aps-hero-enter relative overflow-hidden rounded-[2rem] bg-[#0B2D6B] px-6 py-16 text-white shadow-2xl sm:px-10 lg:px-14 lg:py-24">
-    <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
-    <div class="absolute bottom-0 right-0 h-32 w-32 rounded-tl-full bg-[#D91B24]/90 pointer-events-none"></div>
+<section id="beranda" class="aps-hero-enter relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#082252] via-[#0B2D6B] to-[#144399] px-6 py-16 text-white shadow-2xl sm:px-10 lg:px-14 lg:py-24">
+    {{-- 2-Color Brand Ornaments (Navy Blue + APS Red) --}}
+    <div class="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#D91B24]/25 blur-3xl pointer-events-none"></div>
+    <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-400/20 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-[#D91B24]/20 blur-3xl pointer-events-none"></div>
+    <div class="absolute right-8 top-8 hidden h-28 w-28 rounded-full border-2 border-white/15 pointer-events-none sm:block"></div>
+    <div class="absolute right-14 top-14 hidden h-16 w-16 rounded-full border-2 border-[#D91B24]/50 pointer-events-none sm:block"></div>
+    <div class="absolute bottom-0 left-0 h-2 w-full bg-gradient-to-r from-[#D91B24] via-white/40 to-sky-400/70 pointer-events-none"></div>
+    <div class="absolute bottom-0 right-0 h-28 w-28 rounded-tl-full bg-gradient-to-tl from-[#D91B24] to-[#D91B24]/60 pointer-events-none"></div>
+
     <div class="relative grid items-center gap-10 lg:grid-cols-[1.4fr_0.6fr]">
         <div>
-            <p class="text-xs font-bold uppercase tracking-[0.32em] text-blue-200">{{ $setting->hero_badge }}</p>
+            <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5">
+                <span class="h-2 w-2 rounded-full bg-[#D91B24]"></span>
+                <span class="h-2 w-2 rounded-full bg-sky-300"></span>
+                <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-blue-100">{{ $setting->hero_badge }}</p>
+            </div>
             <h1 class="mt-5 max-w-4xl text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
                 {{ $setting->hero_title }} <span class="text-[#F35B61]">{{ $setting->hero_title_highlight }}</span>
             </h1>
