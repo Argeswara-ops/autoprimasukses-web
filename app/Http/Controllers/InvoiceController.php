@@ -84,11 +84,13 @@ class InvoiceController extends Controller
         return view('invoices.show', compact('invoice'));
     }
 
-    public function print(Invoice $invoice): View
+    public function print(Request $request, Invoice $invoice): View
     {
         $invoice->load('items.product');
+        $detailMode = $request->boolean('detail');
+        $printRows = $invoice->buildPrintRows(! $detailMode);
 
-        return view('invoices.print', compact('invoice'));
+        return view('invoices.print', compact('invoice', 'printRows', 'detailMode'));
     }
 
     public function receipt(Invoice $invoice): View

@@ -220,14 +220,26 @@
 </head>
 <body>
 
-    <div class="no-print">
-        <a href="{{ route('invoices.receipt', $invoice) }}"
-           style="display:inline-block;margin-right:8px;background:#f8fafc;color:#0B2D6B;border:1px solid #cbd5e1;padding:8px 14px;font-weight:700;font-size:12px;border-radius:8px;text-decoration:none;">
-            Mode Struk Thermal (58mm/80mm)
-        </a>
-        <button class="btn-print" onclick="window.print()">
-            Cetak Faktur 1/2 A4 (Dot Matrix / PDF)
-        </button>
+    <div class="no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <a href="{{ route('invoices.print', $invoice) }}"
+               style="display:inline-block;padding:8px 14px;font-weight:700;font-size:12px;border-radius:8px;text-decoration:none;border:1px solid {{ !($detailMode ?? false) ? '#0B2D6B' : '#cbd5e1' }};background:{{ !($detailMode ?? false) ? '#0B2D6B' : '#ffffff' }};color:{{ !($detailMode ?? false) ? '#ffffff' : '#0B2D6B' }};">
+                Tidak Dirinci (Gabung ltset)
+            </a>
+            <a href="{{ route('invoices.print', [$invoice, 'detail' => 1]) }}"
+               style="display:inline-block;padding:8px 14px;font-weight:700;font-size:12px;border-radius:8px;text-decoration:none;border:1px solid {{ ($detailMode ?? false) ? '#0B2D6B' : '#cbd5e1' }};background:{{ ($detailMode ?? false) ? '#0B2D6B' : '#ffffff' }};color:{{ ($detailMode ?? false) ? '#ffffff' : '#0B2D6B' }};">
+                Dirinci (Per Item)
+            </a>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <a href="{{ route('invoices.receipt', $invoice) }}"
+               style="display:inline-block;background:#f8fafc;color:#0B2D6B;border:1px solid #cbd5e1;padding:8px 14px;font-weight:700;font-size:12px;border-radius:8px;text-decoration:none;">
+                Mode Struk Thermal (58mm/80mm)
+            </a>
+            <button class="btn-print" onclick="window.print()">
+                Cetak Faktur 1/2 A4 (Dot Matrix / PDF)
+            </button>
+        </div>
     </div>
 
     <div class="sheet">
@@ -293,19 +305,19 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($invoice->items as $idx => $item)
+            @foreach(($printRows ?? $invoice->buildPrintRows(true)) as $idx => $row)
             <tr>
                 <td class="center">{{ $idx + 1 }}</td>
                 <td>
-                    <p class="prod-title">{{ $item->product->name ?? 'Produk Huber' }}</p>
-                    @if(optional($item->product)->sku)
-                    <p class="prod-sku">SKU: {{ $item->product->sku }}</p>
+                    <p class="prod-title">{{ $row['name'] }}</p>
+                    @if(!empty($row['sku']))
+                    <p class="prod-sku">SKU: {{ $row['sku'] }}</p>
                     @endif
                 </td>
-                <td class="center">{{ $item->product->size ?? '-' }}</td>
-                <td class="right font-bold">{{ $item->quantity }} pcs</td>
-                <td class="right">Rp {{ number_format($item->price, 0, ',', '.') }}</td>
-                <td class="right font-bold">Rp {{ number_format($item->total ?: ($item->quantity * $item->price), 0, ',', '.') }}</td>
+                <td class="center">{{ $row['size'] }}</td>
+                <td class="right font-bold">{{ $row['qty_label'] }}</td>
+                <td class="right">Rp {{ number_format($row['price'], 0, ',', '.') }}</td>
+                <td class="right font-bold">Rp {{ number_format($row['subtotal'], 0, ',', '.') }}</td>
             </tr>
             @endforeach
         </tbody>
