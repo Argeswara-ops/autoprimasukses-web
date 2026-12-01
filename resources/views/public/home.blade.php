@@ -3,20 +3,12 @@
 @section('content')
 
 {{-- ===== HERO ===== --}}
-<section id="beranda" class="aps-hero-enter relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0B2D6B] via-[#0B2D6B] to-[#071E4A] px-6 py-16 text-white shadow-2xl sm:px-10 lg:px-14 lg:py-24">
-    {{-- APS Logo-Inspired Swoosh & 2-Tone Ornaments (Navy + Red + White) --}}
-    <svg class="pointer-events-none absolute -right-10 -bottom-10 h-72 w-[36rem] opacity-90 sm:h-80 sm:w-[44rem]" viewBox="0 0 600 320" fill="none" aria-hidden="true">
-        <path d="M40 310 C 180 180, 360 115, 610 110 L 610 155 C 380 160, 210 215, 95 310 Z" fill="#D91B24" fill-opacity="0.92"/>
-        <path d="M120 315 C 250 205, 410 155, 610 150 L 610 172 C 420 178, 275 224, 160 315 Z" fill="#FFFFFF" fill-opacity="0.14"/>
-    </svg>
-    <div class="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-white/5"></div>
-    <div class="pointer-events-none absolute left-0 top-0 h-full w-2 bg-[#D91B24]"></div>
-
+<section id="beranda" class="aps-hero-enter relative overflow-hidden rounded-[2rem] border-t-4 border-[#D91B24] bg-gradient-to-br from-[#0B2D6B] to-[#071E4A] px-6 py-16 text-white shadow-2xl sm:px-10 lg:px-14 lg:py-24">
     <div class="relative grid items-center gap-10 lg:grid-cols-[1.4fr_0.6fr]">
         <div>
-            <div class="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5">
+            <div class="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-4 py-1.5">
                 <span class="h-2 w-2 rounded-full bg-[#D91B24]"></span>
-                <p class="text-[11px] font-bold uppercase tracking-[0.24em] text-white/90">{{ $setting->hero_badge }}</p>
+                <p class="text-[11px] font-bold uppercase tracking-[0.24em] text-blue-100">{{ $setting->hero_badge }}</p>
             </div>
             <h1 class="mt-5 max-w-4xl text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
                 {{ $setting->hero_title }} <span class="text-[#F35B61]">{{ $setting->hero_title_highlight }}</span>
