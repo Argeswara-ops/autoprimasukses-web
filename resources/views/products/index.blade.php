@@ -9,6 +9,13 @@
             <h1 class="mt-1 text-3xl font-black text-[#0B2D6B]">Daftar Produk</h1>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('products.export_excel', request()->query()) }}"
+               class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-emerald-700 transition">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Export Excel
+            </a>
             <a href="{{ route('products.stock_card_all', request()->query()) }}" target="_blank"
                class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-[#0B2D6B] shadow-sm hover:bg-slate-50 transition">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

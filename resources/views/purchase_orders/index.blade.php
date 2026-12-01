@@ -8,13 +8,22 @@
             <h1 class="mt-1 text-3xl font-black text-[#0B2D6B]">Daftar Suggest PO</h1>
             <p class="mt-1 text-sm text-slate-500">Rekomendasi pembelian produk berdasarkan rata-rata penjualan area Jawa Timur.</p>
         </div>
-        <a href="{{ route('purchase_orders.suggest') }}"
-           class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#D91B24] px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-red-700 transition">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-            </svg>
-            Hitung Suggest PO
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('products.export_excel') }}"
+               class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-emerald-700 transition">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Export Excel Price List
+            </a>
+            <a href="{{ route('purchase_orders.suggest') }}"
+               class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#D91B24] px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-red-700 transition">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+                Hitung Suggest PO
+            </a>
+        </div>
     </div>
 
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

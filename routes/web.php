@@ -34,6 +34,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureApprovedAdmin::class])->gr
 
     Route::resource('products', ProductController::class);
     Route::get('products-stock-card', [ProductController::class, 'stockCardAll'])->name('products.stock_card_all');
+    Route::get('products-export-excel', [ProductController::class, 'exportPriceListExcel'])->name('products.export_excel');
     Route::get('products/{product}/stock-card', [ProductController::class, 'stockCard'])->name('products.stock_card');
     Route::resource('customers', CustomerController::class);
     Route::resource('invoices', InvoiceController::class);
