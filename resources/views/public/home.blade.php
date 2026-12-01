@@ -16,7 +16,7 @@
                 <p class="text-[11px] font-bold uppercase tracking-[0.24em] text-blue-100">{{ $setting->hero_badge }}</p>
             </div>
             <h1 class="mt-5 max-w-4xl text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
-                {{ $setting->hero_title }} <span class="text-[#F35B61]">{{ $setting->hero_title_highlight }}</span>
+                {{ $setting->hero_title }} <span class="text-[#D91B24]">{{ $setting->hero_title_highlight }}</span>
             </h1>
             <p class="mt-6 max-w-2xl text-lg leading-8 text-blue-100">
                 {{ $setting->hero_description }}
