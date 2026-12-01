@@ -531,22 +531,22 @@
         if (!key) return;
 
         const defs = {
-            epoxy_filler_ef: [['filler ef', '0.8'], ['hardener'], ['filler ef', 'hardener', '0.2']],
-            epoxy_primer_1l: [['epoxy primer', '0.8'], ['hardener'], ['epoxy', 'hardener', '0.2']],
-            epoxy_primer_025l: [['epoxy primer', '0.2'], ['hardener'], ['epoxy', 'hardener', '0.05']],
-            epoxy_fd: [['epoxy fd', '0.8'], ['hardener'], ['epoxy fd', 'hardener', '0.2']],
-            pu_qs_401: [['qs 401', '0.8'], ['hardener'], ['qs 401', 'hardener', '0.2']],
-            clear_lc_001: [['lc 001', '0.8'], ['hardener'], ['lc 001', 'hardener', '0.2']],
-            clear_gp_101: [['gp 101', '0.8'], ['hardener'], ['gp 101', 'hardener', '0.2']],
-            clear_ms_201: [['ms 201', '1 lt'], ['hardener'], ['ms 201', 'hardener', '0.5']],
-            pu_clear_doff: [['clear doff', '0.8'], ['hardener'], ['clear doff', 'hardener', '0.2']],
+            epoxy_filler_ef: [['filler ef', '0.8'], ['hardener'], ['filler ef', 'hardener', '0.2'], []],
+            epoxy_primer_1l: [['epoxy primer', '0.8'], ['hardener', 'fd', 'filler'], ['epoxy', 'hardener', '0.2'], ['fd', 'filler']],
+            epoxy_primer_025l: [['epoxy primer', '0.2'], ['hardener', 'fd', 'filler'], ['epoxy', 'hardener', '0.05'], ['fd', 'filler']],
+            epoxy_fd: [['epoxy fd', '0.8'], ['hardener'], ['epoxy fd', 'hardener', '0.2'], []],
+            pu_qs_401: [['qs 401', '0.8'], ['hardener'], ['qs 401', 'hardener', '0.2'], []],
+            clear_lc_001: [['lc 001', '0.8'], ['hardener'], ['lc 001', 'hardener', '0.2'], []],
+            clear_gp_101: [['gp 101', '0.8'], ['hardener'], ['gp 101', 'hardener', '0.2'], []],
+            clear_ms_201: [['ms 201', '1 lt'], ['hardener'], ['ms 201', 'hardener', '0.5'], []],
+            pu_clear_doff: [['clear doff', '0.8'], ['hardener'], ['clear doff', 'hardener', '0.2'], []],
         };
 
         const def = defs[key];
         if (!def) return;
 
         const baseProd = findProductByKeywords(def[0], def[1]);
-        const hardProd = findProductByKeywords(def[2], []);
+        const hardProd = findProductByKeywords(def[2], def[3] || []);
         if (!baseProd || !hardProd) {
             alert('Komponen set belum lengkap di daftar produk.');
             return;
