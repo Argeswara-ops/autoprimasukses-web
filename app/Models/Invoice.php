@@ -108,7 +108,7 @@ class Invoice extends Model
         if (! $combineSets) {
             return $items->map(fn ($item) => [
                 'name' => $item->product->name ?? 'Produk Huber',
-                'sku' => optional($item->product)->sku,
+                'sku' => null,
                 'size' => $item->product->size ?? '-',
                 'qty_label' => $item->quantity.' pcs',
                 'price' => (float) $item->price,
@@ -216,7 +216,7 @@ class Invoice extends Model
 
             $rows[] = [
                 'name' => $item->product->name ?? 'Produk Huber',
-                'sku' => optional($item->product)->sku,
+                'sku' => null,
                 'size' => $item->product->size ?? '-',
                 'qty_label' => $item->quantity.' pcs',
                 'price' => (float) $item->price,

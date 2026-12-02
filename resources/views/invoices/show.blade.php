@@ -230,9 +230,6 @@
                             <td class="px-4 py-3.5 text-center text-xs font-bold text-slate-400">{{ $index + 1 }}</td>
                             <td class="px-4 py-3.5">
                                 <p class="font-black text-slate-900">{{ $item->product->name ?? 'Produk Huber' }}</p>
-                                @if(optional($item->product)->sku)
-                                    <p class="text-[11px] text-slate-400 font-mono">SKU: {{ $item->product->sku }}</p>
-                                @endif
                             </td>
                             <td class="px-4 py-3.5 text-center">
                                 <span class="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
