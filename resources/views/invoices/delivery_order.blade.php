@@ -5,7 +5,7 @@
     <title>Surat Jalan {{ $invoice->invoice_number }} — PT Auto Prima Sukses</title>
     <style>
         @page {
-            size: A5 portrait;
+            size: A4 portrait;
             margin: 0;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -65,8 +65,7 @@
             <span>Kertas:</span>
             <select id="paper-size-select" onchange="setPaperSize(this.value)"
                     style="border:none;background:transparent;font-size:12px;font-weight:700;color:#0B2D6B;outline:none;cursor:pointer;">
-                <option value="half-a4-portrait">1/2 A4 HVS Berdiri (148×210 mm)</option>
-                <option value="half-a4-landscape">1/2 A4 HVS Tidur (210×148 mm)</option>
+                <option value="half-a4">1/2 A4 HVS (Setengah Atas A4 Berdiri)</option>
                 <option value="a4">A4 Penuh (210×297 mm)</option>
             </select>
         </label>
@@ -160,33 +159,22 @@
 
     <script>
         function setPaperSize(mode) {
-            const overrideStyle = document.getElementById('a4-page-override');
             const select = document.getElementById('paper-size-select');
-            if (mode === 'a4') {
-                overrideStyle.textContent = '@page { size: A4 portrait; margin: 0; }';
-            } else if (mode === 'half-a4-landscape') {
-                overrideStyle.textContent = '@page { size: A5 landscape; margin: 0; }';
-            } else {
-                mode = 'half-a4-portrait';
-                overrideStyle.textContent = '';
-            }
+            mode = mode === 'a4' ? 'a4' : 'half-a4';
             if (select) select.value = mode;
             try { localStorage.setItem('aps_print_paper_size', mode); } catch (e) {}
         }
         (function () {
-            let saved = 'half-a4-portrait';
+            let saved = 'half-a4';
             try {
                 const raw = localStorage.getItem('aps_print_paper_size');
-                saved = (raw === 'a4' || raw === 'half-a4-landscape') ? raw : 'half-a4-portrait';
+                saved = raw === 'a4' ? 'a4' : 'half-a4';
             } catch (e) {}
             setPaperSize(saved);
         })();
 
         function openCleanPdf() {
             const btn = document.getElementById('btn-pdf-clean');
-            const mode = document.getElementById('paper-size-select')?.value || 'half-a4-portrait';
-            const isA4 = mode === 'a4';
-            const isLandscape = mode === 'half-a4-landscape';
 
             if (typeof html2pdf === 'undefined') {
                 window.print();
@@ -205,8 +193,8 @@
                 html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff', ignoreElements: (el) => el.classList?.contains('no-print') },
                 jsPDF: {
                     unit: 'mm',
-                    format: isA4 ? [210, 297] : (isLandscape ? [210, 148] : [148, 210]),
-                    orientation: isLandscape ? 'landscape' : 'portrait'
+                    format: [210, 297],
+                    orientation: 'portrait'
                 }
             };
 
