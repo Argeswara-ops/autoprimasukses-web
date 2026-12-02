@@ -186,11 +186,14 @@
                 btn.textContent = 'Membuat PDF...';
             }
 
+            const prevWidth = document.body.style.width;
+            document.body.style.width = '210mm';
+
             const opt = {
                 margin: 0,
                 filename: 'Surat-Jalan-{{ $invoice->invoice_number }}.pdf',
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff', ignoreElements: (el) => el.classList?.contains('no-print') },
+                html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff', width: document.body.scrollWidth, windowWidth: document.body.scrollWidth, ignoreElements: (el) => el.classList?.contains('no-print') },
                 jsPDF: {
                     unit: 'mm',
                     format: [210, 297],
@@ -208,6 +211,7 @@
             }).catch(function () {
                 window.print();
             }).finally(function () {
+                document.body.style.width = prevWidth;
                 if (btn) {
                     btn.disabled = false;
                     btn.textContent = 'Cetak Surat Jalan (Tanpa Link)';

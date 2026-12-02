@@ -441,14 +441,18 @@
 
             const prevShadow = sheet.style.boxShadow;
             const prevMinHeight = sheet.style.minHeight;
+            const prevWidth = sheet.style.width;
+            const prevMaxWidth = sheet.style.maxWidth;
             sheet.style.boxShadow = 'none';
             sheet.style.minHeight = '0';
+            sheet.style.width = '210mm';
+            sheet.style.maxWidth = '210mm';
 
             const opt = {
                 margin: 0,
                 filename: 'Faktur-{{ $invoice->invoice_number }}.pdf',
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff' },
+                html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff', width: sheet.scrollWidth, windowWidth: sheet.scrollWidth },
                 jsPDF: {
                     unit: 'mm',
                     format: [210, 297],
@@ -468,6 +472,8 @@
             }).finally(function () {
                 sheet.style.boxShadow = prevShadow;
                 sheet.style.minHeight = prevMinHeight;
+                sheet.style.width = prevWidth;
+                sheet.style.maxWidth = prevMaxWidth;
                 if (btn) {
                     btn.disabled = false;
                     btn.textContent = 'Cetak Faktur (Tanpa Link)';
