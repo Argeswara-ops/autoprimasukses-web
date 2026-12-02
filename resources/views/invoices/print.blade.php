@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <title>Faktur Penjualan {{ $invoice->invoice_number }} — PT Auto Prima Sukses</title>
-    <style>
+    <style id="dynamic-page-style">
         @page {
-            size: A4 portrait;
+            size: 210mm 148mm;
             margin: 5mm 8mm;
         }
-
+    </style>
+    <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
@@ -35,13 +36,22 @@
         .sheet {
             width: 100%;
             max-width: 210mm;
-            min-height: 140mm;
+            min-height: 148mm;
             height: auto;
             margin: 0 auto;
             background: #ffffff;
-            padding: 6mm 8mm;
+            padding: 5mm 8mm;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
         }
+        .sheet.paper-a4 {
+            min-height: 297mm;
+            padding: 8mm 10mm;
+        }
+        .sheet.paper-half-a4 .sig-grid { margin-top: 12px; }
+        .sheet.paper-half-a4 .sig-box { min-height: 70px; }
+        .sheet.paper-half-a4 table.items-table tbody td { padding: 4px 7px; }
+        .sheet.paper-half-a4 .info-grid { margin-bottom: 7px; padding: 5px 8px; }
+        .sheet.paper-half-a4 .bottom-grid { margin-bottom: 6px; }
 
         /* Header */
         .inv-header {
@@ -231,13 +241,21 @@
                 Dirinci (Per Item)
             </a>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;background:#ffffff;border:1px solid #cbd5e1;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;color:#0B2D6B;">
+                <span>Kertas:</span>
+                <select id="paper-size-select" onchange="setPaperSize(this.value)"
+                        style="border:none;background:transparent;font-size:12px;font-weight:700;color:#0B2D6B;outline:none;cursor:pointer;">
+                    <option value="half-a4">1/2 A4 HVS (210×148 mm)</option>
+                    <option value="a4">A4 Penuh (210×297 mm)</option>
+                </select>
+            </label>
             <a href="{{ route('invoices.receipt', $invoice) }}"
                style="display:inline-block;background:#f8fafc;color:#0B2D6B;border:1px solid #cbd5e1;padding:8px 14px;font-weight:700;font-size:12px;border-radius:8px;text-decoration:none;">
                 Mode Struk Thermal (58mm/80mm)
             </a>
             <button class="btn-print" onclick="window.print()">
-                Cetak Faktur 1/2 A4 (Dot Matrix / PDF)
+                Cetak Faktur (Print / PDF)
             </button>
         </div>
     </div>
@@ -310,9 +328,6 @@
                 <td class="center">{{ $idx + 1 }}</td>
                 <td>
                     <p class="prod-title">{{ $row['name'] }}</p>
-                    @if(!empty($row['sku']))
-                    <p class="prod-sku">SKU: {{ $row['sku'] }}</p>
-                    @endif
                 </td>
                 <td class="center">{{ $row['size'] }}</td>
                 <td class="right font-bold">{{ $row['qty_label'] }}</td>
@@ -378,5 +393,29 @@
     </div>
     </div>
 
+    <script>
+        function setPaperSize(mode) {
+            const pageStyle = document.getElementById('dynamic-page-style');
+            const sheet = document.querySelector('.sheet');
+            const select = document.getElementById('paper-size-select');
+            if (mode === 'a4') {
+                pageStyle.textContent = '@page { size: A4 portrait; margin: 8mm 10mm; }';
+                sheet.classList.remove('paper-half-a4');
+                sheet.classList.add('paper-a4');
+            } else {
+                mode = 'half-a4';
+                pageStyle.textContent = '@page { size: 210mm 148mm; margin: 5mm 8mm; }';
+                sheet.classList.remove('paper-a4');
+                sheet.classList.add('paper-half-a4');
+            }
+            if (select) select.value = mode;
+            try { localStorage.setItem('aps_print_paper_size', mode); } catch (e) {}
+        }
+        (function () {
+            let saved = 'half-a4';
+            try { saved = localStorage.getItem('aps_print_paper_size') || 'half-a4'; } catch (e) {}
+            setPaperSize(saved);
+        })();
+    </script>
 </body>
 </html>

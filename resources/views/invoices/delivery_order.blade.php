@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <title>Surat Jalan {{ $invoice->invoice_number }} — PT Auto Prima Sukses</title>
+    <style id="dynamic-page-style">
+        @page {
+            size: 210mm 148mm;
+            margin: 5mm 8mm;
+        }
+    </style>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; font-size: 12px; line-height: 1.5; padding: 24px 32px; background: white; }
@@ -54,7 +60,15 @@
 </head>
 <body>
 
-    <div class="no-print">
+    <div class="no-print" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;">
+        <label style="display:inline-flex;align-items:center;gap:6px;background:#ffffff;border:1px solid #cbd5e1;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;color:#0B2D6B;">
+            <span>Kertas:</span>
+            <select id="paper-size-select" onchange="setPaperSize(this.value)"
+                    style="border:none;background:transparent;font-size:12px;font-weight:700;color:#0B2D6B;outline:none;cursor:pointer;">
+                <option value="half-a4">1/2 A4 HVS (210×148 mm)</option>
+                <option value="a4">A4 Penuh (210×297 mm)</option>
+            </select>
+        </label>
         <button class="btn-print" onclick="window.print()">
             Cetak Surat Jalan (Print / PDF)
         </button>
@@ -115,9 +129,6 @@
                 <td class="center">{{ $idx + 1 }}</td>
                 <td>
                     <p style="font-weight:700; color:#0f172a;">{{ $item->product->name ?? 'Produk Huber' }}</p>
-                    @if(optional($item->product)->sku)
-                    <p style="font-size:10px; color:#64748b; font-family:monospace;">SKU: {{ $item->product->sku }}</p>
-                    @endif
                 </td>
                 <td class="center">{{ $item->product->size ?? '-' }}</td>
                 <td class="right font-bold" style="font-size:12px;">{{ $item->quantity }} pcs</td>
@@ -146,5 +157,24 @@
         </div>
     </div>
 
+    <script>
+        function setPaperSize(mode) {
+            const pageStyle = document.getElementById('dynamic-page-style');
+            const select = document.getElementById('paper-size-select');
+            if (mode === 'a4') {
+                pageStyle.textContent = '@page { size: A4 portrait; margin: 8mm 10mm; }';
+            } else {
+                mode = 'half-a4';
+                pageStyle.textContent = '@page { size: 210mm 148mm; margin: 5mm 8mm; }';
+            }
+            if (select) select.value = mode;
+            try { localStorage.setItem('aps_print_paper_size', mode); } catch (e) {}
+        }
+        (function () {
+            let saved = 'half-a4';
+            try { saved = localStorage.getItem('aps_print_paper_size') || 'half-a4'; } catch (e) {}
+            setPaperSize(saved);
+        })();
+    </script>
 </body>
 </html>
