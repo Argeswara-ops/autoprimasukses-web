@@ -6,7 +6,7 @@
     <style id="dynamic-page-style">
         @page {
             size: 210mm 148mm;
-            margin: 5mm 8mm;
+            margin: 0;
         }
     </style>
     <style>
@@ -222,8 +222,11 @@
                 min-height: 0;
                 height: auto;
                 margin: 0;
-                padding: 0;
+                padding: 5mm 8mm;
                 box-shadow: none;
+            }
+            .sheet.paper-a4 {
+                padding: 8mm 10mm;
             }
         }
     </style>
@@ -399,12 +402,12 @@
             const sheet = document.querySelector('.sheet');
             const select = document.getElementById('paper-size-select');
             if (mode === 'a4') {
-                pageStyle.textContent = '@page { size: A4 portrait; margin: 8mm 10mm; }';
+                pageStyle.textContent = '@page { size: A4 portrait; margin: 0; }';
                 sheet.classList.remove('paper-half-a4');
                 sheet.classList.add('paper-a4');
             } else {
                 mode = 'half-a4';
-                pageStyle.textContent = '@page { size: 210mm 148mm; margin: 5mm 8mm; }';
+                pageStyle.textContent = '@page { size: 210mm 148mm; margin: 0; }';
                 sheet.classList.remove('paper-a4');
                 sheet.classList.add('paper-half-a4');
             }

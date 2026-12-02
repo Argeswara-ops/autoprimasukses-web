@@ -6,7 +6,7 @@
     <style id="dynamic-page-style">
         @page {
             size: 210mm 148mm;
-            margin: 5mm 8mm;
+            margin: 0;
         }
     </style>
     <style>
@@ -54,7 +54,7 @@
 
         @media print {
             .no-print { display: none !important; }
-            body { padding: 12px 16px; }
+            body { padding: 6mm 8mm; }
         }
     </style>
 </head>
@@ -162,10 +162,10 @@
             const pageStyle = document.getElementById('dynamic-page-style');
             const select = document.getElementById('paper-size-select');
             if (mode === 'a4') {
-                pageStyle.textContent = '@page { size: A4 portrait; margin: 8mm 10mm; }';
+                pageStyle.textContent = '@page { size: A4 portrait; margin: 0; }';
             } else {
                 mode = 'half-a4';
-                pageStyle.textContent = '@page { size: 210mm 148mm; margin: 5mm 8mm; }';
+                pageStyle.textContent = '@page { size: 210mm 148mm; margin: 0; }';
             }
             if (select) select.value = mode;
             try { localStorage.setItem('aps_print_paper_size', mode); } catch (e) {}
