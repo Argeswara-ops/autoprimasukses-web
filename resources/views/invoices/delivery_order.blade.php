@@ -3,19 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>Surat Jalan {{ $invoice->invoice_number }} — PT Auto Prima Sukses</title>
-    <style id="dynamic-page-style">
+    <style>
         @page {
             size: A5 landscape;
             margin: 0;
-            @top-left { content: none; }
-            @top-center { content: none; }
-            @top-right { content: none; }
-            @bottom-left { content: none; }
-            @bottom-center { content: none; }
-            @bottom-right { content: none; }
         }
-    </style>
-    <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; font-size: 12px; line-height: 1.5; padding: 24px 32px; background: white; }
 
@@ -63,6 +55,7 @@
             body { padding: 6mm 8mm; }
         }
     </style>
+    <style id="a4-page-override"></style>
 </head>
 <body>
 
@@ -165,13 +158,13 @@
 
     <script>
         function setPaperSize(mode) {
-            const pageStyle = document.getElementById('dynamic-page-style');
+            const overrideStyle = document.getElementById('a4-page-override');
             const select = document.getElementById('paper-size-select');
             if (mode === 'a4') {
-                pageStyle.textContent = '@page { size: A4 portrait; margin: 0; @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }';
+                overrideStyle.textContent = '@page { size: A4 portrait; margin: 0; }';
             } else {
                 mode = 'half-a4';
-                pageStyle.textContent = '@page { size: A5 landscape; margin: 0; @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }';
+                overrideStyle.textContent = '';
             }
             if (select) select.value = mode;
             try { localStorage.setItem('aps_print_paper_size', mode); } catch (e) {}

@@ -3,19 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>Faktur Penjualan {{ $invoice->invoice_number }} — PT Auto Prima Sukses</title>
-    <style id="dynamic-page-style">
+    <style>
         @page {
             size: A5 landscape;
             margin: 0;
-            @top-left { content: none; }
-            @top-center { content: none; }
-            @top-right { content: none; }
-            @bottom-left { content: none; }
-            @bottom-center { content: none; }
-            @bottom-right { content: none; }
         }
-    </style>
-    <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
@@ -236,6 +228,7 @@
             }
         }
     </style>
+    <style id="a4-page-override"></style>
 </head>
 <body>
 
@@ -266,6 +259,9 @@
             <button class="btn-print" onclick="window.print()">
                 Cetak Faktur (Print / PDF)
             </button>
+        </div>
+        <div style="width:100%;font-size:11px;color:#475569;text-align:right;">
+            *Jika link/tanggal masih muncul di pojok kertas: di jendela Print Chrome buka <strong>Setelan lainnya</strong> → hilangkan centang <strong>Header dan footer</strong>.
         </div>
     </div>
 
@@ -404,16 +400,16 @@
 
     <script>
         function setPaperSize(mode) {
-            const pageStyle = document.getElementById('dynamic-page-style');
+            const overrideStyle = document.getElementById('a4-page-override');
             const sheet = document.querySelector('.sheet');
             const select = document.getElementById('paper-size-select');
             if (mode === 'a4') {
-                pageStyle.textContent = '@page { size: A4 portrait; margin: 0; @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }';
+                overrideStyle.textContent = '@page { size: A4 portrait; margin: 0; }';
                 sheet.classList.remove('paper-half-a4');
                 sheet.classList.add('paper-a4');
             } else {
                 mode = 'half-a4';
-                pageStyle.textContent = '@page { size: A5 landscape; margin: 0; @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }';
+                overrideStyle.textContent = '';
                 sheet.classList.remove('paper-a4');
                 sheet.classList.add('paper-half-a4');
             }
