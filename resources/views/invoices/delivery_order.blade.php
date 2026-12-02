@@ -5,8 +5,14 @@
     <title>Surat Jalan {{ $invoice->invoice_number }} — PT Auto Prima Sukses</title>
     <style id="dynamic-page-style">
         @page {
-            size: 210mm 148mm;
+            size: A5 landscape;
             margin: 0;
+            @top-left { content: none; }
+            @top-center { content: none; }
+            @top-right { content: none; }
+            @bottom-left { content: none; }
+            @bottom-center { content: none; }
+            @bottom-right { content: none; }
         }
     </style>
     <style>
@@ -162,10 +168,10 @@
             const pageStyle = document.getElementById('dynamic-page-style');
             const select = document.getElementById('paper-size-select');
             if (mode === 'a4') {
-                pageStyle.textContent = '@page { size: A4 portrait; margin: 0; }';
+                pageStyle.textContent = '@page { size: A4 portrait; margin: 0; @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }';
             } else {
                 mode = 'half-a4';
-                pageStyle.textContent = '@page { size: 210mm 148mm; margin: 0; }';
+                pageStyle.textContent = '@page { size: A5 landscape; margin: 0; @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }';
             }
             if (select) select.value = mode;
             try { localStorage.setItem('aps_print_paper_size', mode); } catch (e) {}

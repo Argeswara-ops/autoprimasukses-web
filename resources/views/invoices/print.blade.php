@@ -5,8 +5,14 @@
     <title>Faktur Penjualan {{ $invoice->invoice_number }} — PT Auto Prima Sukses</title>
     <style id="dynamic-page-style">
         @page {
-            size: 210mm 148mm;
+            size: A5 landscape;
             margin: 0;
+            @top-left { content: none; }
+            @top-center { content: none; }
+            @top-right { content: none; }
+            @bottom-left { content: none; }
+            @bottom-center { content: none; }
+            @bottom-right { content: none; }
         }
     </style>
     <style>
@@ -402,12 +408,12 @@
             const sheet = document.querySelector('.sheet');
             const select = document.getElementById('paper-size-select');
             if (mode === 'a4') {
-                pageStyle.textContent = '@page { size: A4 portrait; margin: 0; }';
+                pageStyle.textContent = '@page { size: A4 portrait; margin: 0; @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }';
                 sheet.classList.remove('paper-half-a4');
                 sheet.classList.add('paper-a4');
             } else {
                 mode = 'half-a4';
-                pageStyle.textContent = '@page { size: 210mm 148mm; margin: 0; }';
+                pageStyle.textContent = '@page { size: A5 landscape; margin: 0; @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }';
                 sheet.classList.remove('paper-a4');
                 sheet.classList.add('paper-half-a4');
             }
