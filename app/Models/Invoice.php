@@ -122,14 +122,14 @@ class Invoice extends Model
             $isHardener = str_contains($name, 'hardener');
 
             $map = [
-                ['filler ef', 'HUBER Epoxy Filler (4:1) Grey 009', '1.00 ltset', '0.8', '0.2'],
-                ['epoxy fd', 'HUBER Epoxy Primer FAST DRY (4:1) Grey 009', '1.00 ltset', '0.8', '0.2'],
-                ['qs 401', 'HUBER PU Primer QUICK SAND (4:1) Grey 009', '1.00 ltset', '0.8', '0.2'],
-                ['lc 001', 'HUBER Clear LC 001 (4:1)', '1.00 ltset', '0.8', '0.2'],
-                ['gp 101', 'HUBER Clear GP 101 (4:1)', '1.00 ltset', '0.8', '0.2'],
-                ['ms 201', 'HUBER Clear MS 201 (2:1)', '1.50 ltset', '1', '0.5'],
-                ['ms 210', 'HUBER Clear MS 201 (2:1)', '1.50 ltset', '1', '0.5'],
-                ['clear doff', 'Huber PU Clear Doff KL (4:1)', '1.00 ltset', '0.8', '0.2'],
+                ['filler ef', 'HUBER Epoxy Filler (4:1) Grey 009', '1 ltset', '0.8', '0.2'],
+                ['epoxy fd', 'HUBER Epoxy Primer FAST DRY (4:1) Grey 009', '1 ltset', '0.8', '0.2'],
+                ['qs 401', 'HUBER PU Primer QUICK SAND (4:1) Grey 009', '1 ltset', '0.8', '0.2'],
+                ['lc 001', 'HUBER Clear LC 001 (4:1)', '1 ltset', '0.8', '0.2'],
+                ['gp 101', 'HUBER Clear GP 101 (4:1)', '1 ltset', '0.8', '0.2'],
+                ['ms 201', 'HUBER Clear MS 201 (2:1)', '1.5 ltset', '1', '0.5'],
+                ['ms 210', 'HUBER Clear MS 201 (2:1)', '1.5 ltset', '1', '0.5'],
+                ['clear doff', 'Huber PU Clear Doff KL (4:1)', '1 ltset', '0.8', '0.2'],
             ];
 
             foreach ($map as [$needle, $setName, $setSize, $baseSz, $hardSz]) {
@@ -150,7 +150,7 @@ class Invoice extends Model
                 $isSmall = (! $isHardener && str_contains($size, '0.2')) || ($isHardener && str_contains($size, '0.05'));
                 $isLarge = (! $isHardener && str_contains($size, '0.8')) || ($isHardener && str_contains($size, '0.2'));
                 if ($isSmall || $isLarge) {
-                    $setSize = $isSmall ? '0.25 ltset' : '1.00 ltset';
+                    $setSize = $isSmall ? '0.25 ltset' : '1 ltset';
 
                     return [
                         'key' => 'epoxy_primer|'.$setSize,
