@@ -5,7 +5,7 @@
     <title>Faktur Penjualan {{ $invoice->invoice_number }} — PT Auto Prima Sukses</title>
     <style>
         @page {
-            size: A5 landscape;
+            size: A5 portrait;
             margin: 0;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,23 +33,43 @@
 
         .sheet {
             width: 100%;
-            max-width: 210mm;
-            min-height: 148mm;
+            max-width: 148mm;
+            min-height: 210mm;
             height: auto;
             margin: 0 auto;
             background: #ffffff;
-            padding: 5mm 8mm;
+            padding: 5mm 6mm;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
         }
         .sheet.paper-a4 {
+            max-width: 210mm;
             min-height: 297mm;
             padding: 8mm 10mm;
         }
-        .sheet.paper-half-a4 .sig-grid { margin-top: 12px; }
-        .sheet.paper-half-a4 .sig-box { min-height: 70px; }
-        .sheet.paper-half-a4 table.items-table tbody td { padding: 4px 7px; }
-        .sheet.paper-half-a4 .info-grid { margin-bottom: 7px; padding: 5px 8px; }
-        .sheet.paper-half-a4 .bottom-grid { margin-bottom: 6px; }
+        .sheet.paper-half-a4-landscape {
+            max-width: 210mm;
+            min-height: 148mm;
+            padding: 5mm 8mm;
+        }
+        .sheet.paper-half-a4-portrait .logo-box img { width: 105px; }
+        .sheet.paper-half-a4-portrait .company-name { font-size: 14px; }
+        .sheet.paper-half-a4-portrait .company-sub { font-size: 10.5px; }
+        .sheet.paper-half-a4-portrait .inv-number { font-size: 14px; }
+        .sheet.paper-half-a4-portrait .info-col p { font-size: 11.5px; }
+        .sheet.paper-half-a4-portrait table.items-table thead th { font-size: 10.5px; padding: 4px 5px; }
+        .sheet.paper-half-a4-portrait table.items-table tbody td { font-size: 11.5px; padding: 4px 5px; }
+        .sheet.paper-half-a4-portrait .bank-box { font-size: 11px; padding: 5px 7px; }
+        .sheet.paper-half-a4-portrait .totals-table td { font-size: 11.5px; padding: 4px 6px; }
+        .sheet.paper-half-a4-portrait .totals-table tr.grand td { font-size: 13px; }
+        .sheet.paper-half-a4-portrait .sig-grid { margin-top: 14px; gap: 10px; }
+        .sheet.paper-half-a4-portrait .sig-box { min-height: 75px; }
+        .sheet.paper-half-a4-portrait .sig-role,
+        .sheet.paper-half-a4-portrait .sig-name { font-size: 11px; }
+        .sheet.paper-half-a4-landscape .sig-grid { margin-top: 12px; }
+        .sheet.paper-half-a4-landscape .sig-box { min-height: 70px; }
+        .sheet.paper-half-a4-landscape table.items-table tbody td { padding: 4px 7px; }
+        .sheet.paper-half-a4-landscape .info-grid { margin-bottom: 7px; padding: 5px 8px; }
+        .sheet.paper-half-a4-landscape .bottom-grid { margin-bottom: 6px; }
 
         /* Header */
         .inv-header {
@@ -249,7 +269,8 @@
                 <span>Kertas:</span>
                 <select id="paper-size-select" onchange="setPaperSize(this.value)"
                         style="border:none;background:transparent;font-size:12px;font-weight:700;color:#0B2D6B;outline:none;cursor:pointer;">
-                    <option value="half-a4">1/2 A4 HVS (210×148 mm)</option>
+                    <option value="half-a4-portrait">1/2 A4 HVS Berdiri (148×210 mm)</option>
+                    <option value="half-a4-landscape">1/2 A4 HVS Tidur (210×148 mm)</option>
                     <option value="a4">A4 Penuh (210×297 mm)</option>
                 </select>
             </label>
@@ -401,30 +422,36 @@
             const overrideStyle = document.getElementById('a4-page-override');
             const sheet = document.querySelector('.sheet');
             const select = document.getElementById('paper-size-select');
+            sheet.classList.remove('paper-half-a4-portrait', 'paper-half-a4-landscape', 'paper-a4');
             if (mode === 'a4') {
                 overrideStyle.textContent = '@page { size: A4 portrait; margin: 0; }';
-                sheet.classList.remove('paper-half-a4');
                 sheet.classList.add('paper-a4');
+            } else if (mode === 'half-a4-landscape') {
+                overrideStyle.textContent = '@page { size: A5 landscape; margin: 0; }';
+                sheet.classList.add('paper-half-a4-landscape');
             } else {
-                mode = 'half-a4';
+                mode = 'half-a4-portrait';
                 overrideStyle.textContent = '';
-                sheet.classList.remove('paper-a4');
-                sheet.classList.add('paper-half-a4');
+                sheet.classList.add('paper-half-a4-portrait');
             }
             if (select) select.value = mode;
             try { localStorage.setItem('aps_print_paper_size', mode); } catch (e) {}
         }
         (function () {
-            let saved = 'half-a4';
-            try { saved = localStorage.getItem('aps_print_paper_size') || 'half-a4'; } catch (e) {}
+            let saved = 'half-a4-portrait';
+            try {
+                const raw = localStorage.getItem('aps_print_paper_size');
+                saved = (raw === 'a4' || raw === 'half-a4-landscape') ? raw : 'half-a4-portrait';
+            } catch (e) {}
             setPaperSize(saved);
         })();
 
         function openCleanPdf() {
             const btn = document.getElementById('btn-pdf-clean');
             const sheet = document.querySelector('.sheet');
-            const mode = document.getElementById('paper-size-select')?.value || 'half-a4';
+            const mode = document.getElementById('paper-size-select')?.value || 'half-a4-portrait';
             const isA4 = mode === 'a4';
+            const isLandscape = mode === 'half-a4-landscape';
 
             if (typeof html2pdf === 'undefined') {
                 window.print();
@@ -448,8 +475,8 @@
                 html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff' },
                 jsPDF: {
                     unit: 'mm',
-                    format: isA4 ? [210, 297] : [210, 148],
-                    orientation: isA4 ? 'portrait' : 'landscape'
+                    format: isA4 ? [210, 297] : (isLandscape ? [210, 148] : [148, 210]),
+                    orientation: isLandscape ? 'landscape' : 'portrait'
                 }
             };
 
