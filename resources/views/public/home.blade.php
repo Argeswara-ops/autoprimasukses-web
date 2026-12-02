@@ -4,9 +4,6 @@
 
 {{-- ===== HERO ===== --}}
 <section id="beranda" class="aps-hero-enter relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0B2D6B] via-[#0B2D6B] to-[#071E4A] px-6 pt-14 pb-24 text-white shadow-2xl sm:px-10 lg:px-14 lg:pt-20 lg:pb-28">
-    {{-- Decorative Concentric Circles (Top-Right) --}}
-    <div class="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full border-2 border-white/15 sm:h-52 sm:w-52"></div>
-    <div class="pointer-events-none absolute right-6 top-6 hidden h-24 w-24 rounded-full border-2 border-[#D91B24]/50 sm:block"></div>
     {{-- APS Diagonal Swoosh Accent (Bottom-Right, Flush to Right & Bottom Edges) --}}
     <svg class="pointer-events-none absolute right-0 bottom-0 h-24 w-[26rem] sm:h-28 sm:w-[36rem]" viewBox="0 0 600 140" preserveAspectRatio="none" fill="none" aria-hidden="true">
         <path d="M40 140 C 190 70, 375 26, 600 16 L 600 58 C 395 66, 230 102, 115 140 Z" fill="#D91B24"/>
