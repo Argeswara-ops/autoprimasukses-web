@@ -56,6 +56,7 @@
         }
     </style>
     <style id="a4-page-override"></style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 </head>
 <body>
 
@@ -68,8 +69,11 @@
                 <option value="a4">A4 Penuh (210×297 mm)</option>
             </select>
         </label>
-        <button class="btn-print" onclick="window.print()">
-            Cetak Surat Jalan (Print / PDF)
+        <button type="button" id="btn-pdf-clean" class="btn-print" style="background:#D91B24;" onclick="openCleanPdf()">
+            Cetak PDF Bersih (Tanpa Link)
+        </button>
+        <button type="button" class="btn-print" onclick="window.print()">
+            Print Langsung (Browser)
         </button>
     </div>
 
@@ -174,6 +178,49 @@
             try { saved = localStorage.getItem('aps_print_paper_size') || 'half-a4'; } catch (e) {}
             setPaperSize(saved);
         })();
+
+        function openCleanPdf() {
+            const btn = document.getElementById('btn-pdf-clean');
+            const mode = document.getElementById('paper-size-select')?.value || 'half-a4';
+            const isA4 = mode === 'a4';
+
+            if (typeof html2pdf === 'undefined') {
+                window.print();
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Membuat PDF...';
+            }
+
+            const opt = {
+                margin: 0,
+                filename: 'Surat-Jalan-{{ $invoice->invoice_number }}.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff', ignoreElements: (el) => el.classList?.contains('no-print') },
+                jsPDF: {
+                    unit: 'mm',
+                    format: isA4 ? [210, 297] : [210, 148],
+                    orientation: isA4 ? 'portrait' : 'landscape'
+                }
+            };
+
+            html2pdf().set(opt).from(document.body).toPdf().get('pdf').then(function (pdf) {
+                const url = pdf.output('bloburl');
+                const win = window.open(url, '_blank');
+                if (!win) {
+                    pdf.save(opt.filename);
+                }
+            }).catch(function () {
+                window.print();
+            }).finally(function () {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Cetak PDF Bersih (Tanpa Link)';
+                }
+            });
+        }
     </script>
 </body>
 </html>
