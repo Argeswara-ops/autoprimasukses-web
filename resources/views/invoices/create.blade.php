@@ -2,14 +2,14 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl">
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <p class="text-xs font-black uppercase tracking-[0.25em] text-[#D91B24]">Sistem Penjualan</p>
-            <h1 class="mt-1 text-3xl font-black text-[#0B2D6B]">Terbitkan Faktur Penjualan (Invoice)</h1>
+            <h1 class="mt-1 text-2xl sm:text-3xl font-black text-[#0B2D6B]">Terbitkan Faktur Penjualan (Invoice)</h1>
             <p class="mt-1 text-sm text-slate-500 font-medium">Buat dokumen faktur resmi B2B untuk bengkel, toko cat, atau dealer mitra.</p>
         </div>
         <a href="{{ route('invoices.index') }}"
-           class="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+           class="inline-flex shrink-0 self-start sm:self-auto items-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
             ← Kembali ke Daftar
         </a>
     </div>

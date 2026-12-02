@@ -17,8 +17,8 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen overflow-x-hidden bg-slate-100/80 font-sans text-slate-800 antialiased">
-    <div class="flex min-h-screen">
+<body class="min-h-screen overflow-x-hidden bg-slate-100/80 font-sans text-slate-800 antialiased" x-data="{ mobileNavOpen: false }">
+    <div class="flex min-h-screen w-full overflow-x-hidden">
 
         {{-- ===== DESKTOP SIDEBAR ===== --}}
         <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 xl:w-72 flex-col bg-[#0B2D6B] text-white shadow-2xl lg:flex">
@@ -165,14 +165,101 @@
             </div>
         </aside>
 
+        {{-- ===== MOBILE DRAWER SIDEBAR ===== --}}
+        <div x-show="mobileNavOpen" x-cloak class="fixed inset-0 z-50 lg:hidden">
+            <div x-show="mobileNavOpen" x-transition.opacity @click="mobileNavOpen = false"
+                 class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+            <aside x-show="mobileNavOpen"
+                   x-transition:enter="transition ease-out duration-200 transform"
+                   x-transition:enter-start="-translate-x-full"
+                   x-transition:enter-end="translate-x-0"
+                   x-transition:leave="transition ease-in duration-150 transform"
+                   x-transition:leave-start="translate-x-0"
+                   x-transition:leave-end="-translate-x-full"
+                   class="relative flex h-full w-72 max-w-[85vw] flex-col bg-[#0B2D6B] text-white shadow-2xl">
+                <div class="flex h-16 items-center justify-between border-b border-white/10 px-4">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 min-w-0">
+                        <div class="rounded-lg bg-white p-1 shrink-0">
+                            <img src="{{ asset('images/logo-aps.jpeg') }}" alt="APS Logo" class="h-8 w-8 object-contain">
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-extrabold text-xs tracking-tight text-white truncate">PT Auto Prima Sukses</p>
+                            <p class="text-[10px] font-semibold text-blue-200 uppercase">Admin Panel</p>
+                        </div>
+                    </a>
+                    <button type="button" @click="mobileNavOpen = false"
+                            class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <nav class="admin-sidebar-scroll flex-1 space-y-1 px-3 py-4 overflow-y-auto">
+                    <p class="px-3 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-300/80">Menu Utama</p>
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('dashboard') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Dashboard</a>
+                    <a href="{{ route('products.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('products.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Produk &amp; Stok</a>
+                    <a href="{{ route('invoices.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('invoices.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Faktur &amp; Invoice</a>
+                    <a href="{{ route('customers.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('customers.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Pelanggan / Bengkel</a>
+                    <a href="{{ route('purchase_orders.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('purchase_orders.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Suggest PO Jatim</a>
+
+                    <p class="px-3 pt-4 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-300/80">Tampilan Luar</p>
+                    <a href="{{ route('homepage.edit') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('homepage.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Pengaturan Beranda</a>
+                    <a href="{{ route('catalog_manager.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('catalog_manager.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Kelola Katalog &amp; Brand</a>
+                    <a href="{{ route('catalog') }}" target="_blank" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold text-blue-100 hover:bg-white/10">Katalog Publik ↗</a>
+
+                    @if(auth()->user()?->isSuperAdmin())
+                    <p class="px-3 pt-4 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-300/80">Pengaturan Akses</p>
+                    <a href="{{ route('admin_users.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('admin_users.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Kelola User Admin</a>
+                    @endif
+                </nav>
+
+                <div class="border-t border-white/10 bg-[#082252]/60 p-4">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white font-black text-sm border border-white/15 shrink-0">
+                            {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-white truncate">{{ auth()->user()->name ?? 'Administrator' }}</p>
+                            <p class="text-[10px] font-semibold text-blue-200">{{ auth()->user()->role_label ?? 'Admin' }}</p>
+                        </div>
+                    </div>
+                    <form id="logout-form-drawer" method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="button"
+                                onclick="confirmAction({
+                                    title: 'Konfirmasi Keluar',
+                                    message: 'Apakah Anda yakin ingin keluar dari sesi sistem operasional PT Auto Prima Sukses?',
+                                    confirmText: 'Ya, Keluar',
+                                    cancelText: 'Batal',
+                                    type: 'warning',
+                                    formId: 'logout-form-drawer'
+                                })"
+                                class="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/15 px-3 py-2 text-xs font-bold text-red-100 hover:bg-red-500/30">
+                            Keluar dari Sistem
+                        </button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+
         {{-- ===== MAIN CONTENT AREA ===== --}}
         <div class="w-full min-w-0 lg:pl-64 xl:pl-72 flex flex-col min-h-screen">
             {{-- Top Header --}}
-            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur lg:px-8">
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 lg:hidden">
-                    <img src="{{ asset('images/logo-aps.jpeg') }}" alt="APS Logo" class="h-9 w-9 rounded-lg bg-white object-contain p-1 border border-slate-200">
-                    <span class="font-extrabold text-sm text-[#0B2D6B]">PT APS</span>
-                </a>
+            <header class="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 px-3 sm:px-4 backdrop-blur lg:px-8">
+                <div class="flex items-center gap-2 min-w-0 lg:hidden">
+                    <button type="button" @click="mobileNavOpen = true"
+                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-[#0B2D6B] hover:bg-slate-100"
+                            aria-label="Buka Menu">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2 min-w-0">
+                        <img src="{{ asset('images/logo-aps.jpeg') }}" alt="APS Logo" class="h-8 w-8 shrink-0 rounded-lg bg-white object-contain p-0.5 border border-slate-200">
+                        <span class="font-extrabold text-sm text-[#0B2D6B] truncate">PT APS</span>
+                    </a>
+                </div>
                 <div class="hidden sm:flex items-center gap-2 text-xs font-semibold text-slate-500">
                     <span class="inline-block h-2 w-2 rounded-full bg-emerald-500"></span>
                     <span>Sistem Operasional PT Auto Prima Sukses</span>
@@ -232,7 +319,7 @@
                         </button>
 
                         <div x-show="open" x-cloak x-transition
-                             class="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-2xl z-50 overflow-hidden">
+                             class="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-2xl z-50 overflow-hidden">
                             <div class="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3">
                                 <div class="flex items-center gap-2">
                                     <p class="text-xs font-black uppercase tracking-wider text-[#0B2D6B]">Notifikasi Sistem</p>
@@ -288,11 +375,12 @@
                     </div>
 
                     <a href="{{ route('home') }}" target="_blank"
-                       class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-1.5 text-xs font-bold text-[#0B2D6B] hover:bg-slate-100 transition">
-                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                       class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/50 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#0B2D6B] hover:bg-slate-100 transition">
+                        <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                         </svg>
-                        Website Publik
+                        <span class="hidden sm:inline">Website Publik</span>
+                        <span class="sm:hidden">Web</span>
                     </a>
                 </div>
             </header>

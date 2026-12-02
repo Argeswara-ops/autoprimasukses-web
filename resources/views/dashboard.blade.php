@@ -9,13 +9,13 @@
             <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
             Panel Operasional Admin
         </div>
-        <h1 class="mt-2 text-3xl font-black tracking-tight text-slate-900">Dashboard &amp; Analitik</h1>
+        <h1 class="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-slate-900">Dashboard &amp; Analitik</h1>
         <p class="mt-1 text-sm text-slate-500 font-medium">
             Selamat datang, <span class="font-bold text-[#0B2D6B]">{{ Auth::user()->name ?? 'Administrator' }}</span>.
             Berikut ringkasan performa penjualan, stok produk, dan rekomendasi PO hari ini.
         </p>
     </div>
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
         <a href="{{ route('purchase_orders.suggest') }}"
            class="inline-flex items-center gap-2 rounded-xl bg-[#D91B24] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-red-600/20 hover:bg-red-700 transition">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

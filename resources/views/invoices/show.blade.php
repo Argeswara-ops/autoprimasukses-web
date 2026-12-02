@@ -97,9 +97,9 @@
 
     {{-- Status Banner --}}
     @if($invoice->status === 'Lunas')
-    <div class="mb-5 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-6 py-4 text-emerald-800">
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 sm:px-6 sm:py-4 text-emerald-800">
         <div class="flex items-center gap-3">
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-white">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                 </svg>
@@ -112,14 +112,14 @@
                 </p>
             </div>
         </div>
-        <span class="rounded-full bg-emerald-600 px-3 py-1 text-xs font-black text-white uppercase tracking-wider">
+        <span class="self-start sm:self-auto shrink-0 rounded-full bg-emerald-600 px-3 py-1 text-xs font-black text-white uppercase tracking-wider">
             Lunas
         </span>
     </div>
     @elseif($invoice->is_overdue)
-    <div class="mb-5 flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 px-6 py-4 text-red-800">
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-red-200 bg-red-50 px-4 py-3.5 sm:px-6 sm:py-4 text-red-800">
         <div class="flex items-center gap-3">
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#D91B24] text-white">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#D91B24] text-white">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                 </svg>
@@ -131,14 +131,14 @@
                 </p>
             </div>
         </div>
-        <span class="rounded-full bg-[#D91B24] px-3 py-1 text-xs font-black text-white uppercase tracking-wider">
+        <span class="self-start sm:self-auto shrink-0 rounded-full bg-[#D91B24] px-3 py-1 text-xs font-black text-white uppercase tracking-wider">
             Jatuh Tempo
         </span>
     </div>
     @else
-    <div class="mb-5 flex items-center justify-between rounded-2xl border border-blue-200 bg-blue-50 px-6 py-4 text-blue-900">
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3.5 sm:px-6 sm:py-4 text-blue-900">
         <div class="flex items-center gap-3">
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B2D6B] text-white">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0B2D6B] text-white">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -150,7 +150,7 @@
                 </p>
             </div>
         </div>
-        <span class="rounded-full bg-slate-200 px-3 py-1 text-xs font-black text-slate-700 uppercase tracking-wider">
+        <span class="self-start sm:self-auto shrink-0 rounded-full bg-slate-200 px-3 py-1 text-xs font-black text-slate-700 uppercase tracking-wider">
             Belum Lunas
         </span>
     </div>

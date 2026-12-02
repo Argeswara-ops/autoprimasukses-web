@@ -2,10 +2,10 @@
 
 @section('content')
 <div>
-    <div class="mb-6 flex items-end justify-between gap-4">
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
             <p class="text-xs font-black uppercase tracking-[0.25em] text-[#D91B24]">Purchase Order — Jawa Timur</p>
-            <h1 class="mt-1 text-3xl font-black text-[#0B2D6B]">Daftar Suggest PO</h1>
+            <h1 class="mt-1 text-2xl sm:text-3xl font-black text-[#0B2D6B]">Daftar Suggest PO</h1>
             <p class="mt-1 text-sm text-slate-500">Rekomendasi pembelian produk berdasarkan rata-rata penjualan area Jawa Timur.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">

@@ -2,14 +2,14 @@
 
 @section('content')
 <div>
-    <div class="mb-6 flex items-end justify-between gap-4">
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
             <p class="text-xs font-black uppercase tracking-[0.25em] text-[#D91B24]">Mitra &amp; Pelanggan</p>
-            <h1 class="mt-1 text-3xl font-black text-[#0B2D6B]">Daftar Pelanggan</h1>
+            <h1 class="mt-1 text-2xl sm:text-3xl font-black text-[#0B2D6B]">Daftar Pelanggan</h1>
             <p class="mt-1 text-sm text-slate-500">Simpan data bengkel, toko cat, dan dealer agar otomatis muncul saat membuat faktur.</p>
         </div>
         <a href="{{ route('customers.create') }}"
-           class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0B2D6B] px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#09245a] transition">
+           class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0B2D6B] px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#09245a] transition">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
             </svg>
