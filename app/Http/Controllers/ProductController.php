@@ -456,35 +456,7 @@ class ProductController extends Controller
         }
         $configurePrintSheet($sheet, 'N', $headerRow);
 
-        // Sheet 2: Paket Set (ltset)
-        $setSheet = $spreadsheet->createSheet();
-        $setSheet->setTitle('Paket Set (ltset)');
-        $setSheet->mergeCells('A1:I1');
-        $setSheet->setCellValue('A1', 'PT AUTO PRIMA SUKSES — PRICE LIST PAKET SET (ltset) & KEUNTUNGAN');
-        $setSheet->getStyle('A1')->applyFromArray([
-            'font' => ['bold' => true, 'size' => 13, 'color' => ['rgb' => 'FFFFFF']],
-            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '0B2D6B']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
-        ]);
-        $setSheet->getRowDimension(1)->setRowHeight(28);
-
-        $setHeaders = [
-            'No', 'Nama Paket Set (Price List)', 'Kemasan', 'Modal / PO Set (Rp)',
-            'HET Jatim Set (Rp)', 'Harga Bali +5% Set (Rp)', 'Untung Jatim (Rp)', 'Margin Jatim (%)', 'Untung Bali (Rp)',
-        ];
-        foreach ($setHeaders as $idx => $label) {
-            $col = Coordinate::stringFromColumnIndex($idx + 1);
-            $setSheet->setCellValue("{$col}3", $label);
-        }
-        $setSheet->getStyle('A3:I3')->applyFromArray([
-            'font' => ['bold' => true, 'size' => 9.5, 'color' => ['rgb' => 'FFFFFF']],
-            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '0B2D6B']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
-            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
-        ]);
-        $setSheet->getRowDimension(3)->setRowHeight(26);
-
-        $allProducts = Product::all();
+        $allProducts = Product::orderBy('category')->orderBy('name')->orderBy('size')->get();
         $findPair = static function (array $baseInc, array $baseExc, array $hardInc, array $hardExc) use ($allProducts): ?array {
             $match = static function (array $inc, array $exc) use ($allProducts) {
                 return $allProducts->first(function ($p) use ($inc, $exc) {
@@ -521,50 +493,208 @@ class ProductController extends Controller
             ['Huber PU Clear Doff KL (4:1)', '1.00 ltset', ['clear doff', '0.8'], ['hardener'], ['clear doff', 'hardener', '0.2'], []],
         ];
 
-        $setRow = 4;
-        foreach ($setDefs as $i => [$label, $pack, $bInc, $bExc, $hInc, $hExc]) {
+        $matchedSets = [];
+        $pairedProductIds = [];
+        foreach ($setDefs as [$label, $pack, $bInc, $bExc, $hInc, $hExc]) {
             $pair = $findPair($bInc, $bExc, $hInc, $hExc);
             if (! $pair) {
                 continue;
             }
             [$b, $h] = $pair;
+            $pairedProductIds[] = $b->id;
+            $pairedProductIds[] = $h->id;
+            $matchedSets[] = compact('label', 'pack', 'b', 'h');
+        }
+
+        // Sheet 2: Price List Gabungan (Sesuai 3 PDF + Info Satuan)
+        $gabunganSheet = $spreadsheet->createSheet();
+        $gabunganSheet->setTitle('Price List Gabungan (3 PDF)');
+        $gabunganSheet->mergeCells('A1:K1');
+        $gabunganSheet->setCellValue('A1', 'PT AUTO PRIMA SUKSES — PRICE LIST GABUNGAN (SESUAI 3 PDF HUBER & RINCIAN SATUAN)');
+        $gabunganSheet->getStyle('A1')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 13, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '0B2D6B']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $gabunganSheet->getRowDimension(1)->setRowHeight(28);
+
+        $gabunganSheet->mergeCells('A2:K2');
+        $gabunganSheet->setCellValue('A2', 'Barang 2-komponen digabung 1 set (ltset) sesuai PDF beserta info harga satuan komponennya jika tersedia di sistem.');
+        $gabunganSheet->getStyle('A2')->applyFromArray([
+            'font' => ['italic' => true, 'size' => 9.5, 'color' => ['rgb' => '334155']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'F1F5F9']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $gabunganSheet->getRowDimension(2)->setRowHeight(20);
+
+        $gabHeaders = [
+            'No', 'Nama Produk / Paket Set', 'Tipe', 'Kemasan',
+            'Modal / PO (Rp)', 'HET Jatim (Rp)', 'Harga Bali +5% (Rp)',
+            'Untung Jatim (Rp)', 'Margin Jatim (%)', 'Untung Bali (Rp)',
+            'Ketersediaan & Harga Satuan (Base / Hardener)',
+        ];
+        foreach ($gabHeaders as $idx => $label) {
+            $col = Coordinate::stringFromColumnIndex($idx + 1);
+            $gabunganSheet->setCellValue("{$col}4", $label);
+        }
+        $gabunganSheet->getStyle('A4:K4')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 9.5, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '0B2D6B']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
+        ]);
+        $gabunganSheet->getRowDimension(4)->setRowHeight(28);
+
+        $gabRow = 5;
+        $gabNo = 1;
+        foreach ($matchedSets as $item) {
+            $b = $item['b'];
+            $h = $item['h'];
+            $modal = round((float) $b->purchase_price + (float) $h->purchase_price, 2);
+            $jatim = round((float) $b->selling_price + (float) $h->selling_price, 2);
+            $bali = round((float) $b->effective_bali_price + (float) $h->effective_bali_price, 2);
+            $rincian = sprintf(
+                'Ada Satuan — Base (%s): Rp %s + Hardener (%s): Rp %s',
+                $b->size,
+                number_format((float) $b->selling_price, 0, ',', '.'),
+                $h->size,
+                number_format((float) $h->selling_price, 0, ',', '.')
+            );
+
+            $gabunganSheet->setCellValue("A{$gabRow}", $gabNo++);
+            $gabunganSheet->setCellValue("B{$gabRow}", $item['label']);
+            $gabunganSheet->setCellValue("C{$gabRow}", 'Set (Gabungan)');
+            $gabunganSheet->setCellValue("D{$gabRow}", $item['pack']);
+            $gabunganSheet->setCellValue("E{$gabRow}", $modal);
+            $gabunganSheet->setCellValue("F{$gabRow}", $jatim);
+            $gabunganSheet->setCellValue("G{$gabRow}", $bali);
+            $gabunganSheet->setCellValue("H{$gabRow}", "=F{$gabRow}-E{$gabRow}");
+            $gabunganSheet->setCellValue("I{$gabRow}", "=IF(F{$gabRow}>0,(F{$gabRow}-E{$gabRow})/F{$gabRow},0)");
+            $gabunganSheet->setCellValue("J{$gabRow}", "=G{$gabRow}-E{$gabRow}");
+            $gabunganSheet->setCellValue("K{$gabRow}", $rincian);
+            $gabunganSheet->getStyle("A{$gabRow}:K{$gabRow}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('EFF6FF');
+            $gabunganSheet->getRowDimension($gabRow)->setRowHeight(22);
+            $gabRow++;
+        }
+
+        foreach ($allProducts as $p) {
+            if (in_array($p->id, $pairedProductIds, true)) {
+                continue;
+            }
+            $modal = round((float) $p->purchase_price, 2);
+            $jatim = round((float) $p->selling_price, 2);
+            $bali = round((float) $p->effective_bali_price, 2);
+
+            $gabunganSheet->setCellValue("A{$gabRow}", $gabNo++);
+            $gabunganSheet->setCellValue("B{$gabRow}", $p->name);
+            $gabunganSheet->setCellValue("C{$gabRow}", 'Satuan');
+            $gabunganSheet->setCellValue("D{$gabRow}", $p->size);
+            $gabunganSheet->setCellValue("E{$gabRow}", $modal);
+            $gabunganSheet->setCellValue("F{$gabRow}", $jatim);
+            $gabunganSheet->setCellValue("G{$gabRow}", $bali);
+            $gabunganSheet->setCellValue("H{$gabRow}", "=F{$gabRow}-E{$gabRow}");
+            $gabunganSheet->setCellValue("I{$gabRow}", "=IF(F{$gabRow}>0,(F{$gabRow}-E{$gabRow})/F{$gabRow},0)");
+            $gabunganSheet->setCellValue("J{$gabRow}", "=G{$gabRow}-E{$gabRow}");
+            $gabunganSheet->setCellValue("K{$gabRow}", 'Satuan (Tanpa Set)');
+            $gabunganSheet->getRowDimension($gabRow)->setRowHeight(20);
+            $gabRow++;
+        }
+
+        if ($gabRow > 5) {
+            $lastGabRow = $gabRow - 1;
+            $gabunganSheet->getStyle("A5:K{$lastGabRow}")->applyFromArray([
+                'font' => ['size' => 9.5],
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
+                'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $gabunganSheet->getStyle("A5:A{$lastGabRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $gabunganSheet->getStyle("C5:D{$lastGabRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $gabunganSheet->getStyle("E5:H{$lastGabRow}")->getNumberFormat()->setFormatCode('#,##0');
+            $gabunganSheet->getStyle("J5:J{$lastGabRow}")->getNumberFormat()->setFormatCode('#,##0');
+            $gabunganSheet->getStyle("I5:I{$lastGabRow}")->getNumberFormat()->setFormatCode('0.0%');
+            $gabunganSheet->getStyle("H5:I{$lastGabRow}")->getFont()->setBold(true)->getColor()->setRGB('047857');
+            $gabunganSheet->getStyle("J5:J{$lastGabRow}")->getFont()->setBold(true)->getColor()->setRGB('0B2D6B');
+            $gabunganSheet->getStyle("K5:K{$lastGabRow}")->getAlignment()->setWrapText(true);
+        }
+
+        foreach (['A' => 5, 'B' => 42, 'C' => 15, 'D' => 12, 'E' => 17, 'F' => 17, 'G' => 19, 'H' => 17, 'I' => 13, 'J' => 17, 'K' => 46] as $col => $w) {
+            $gabunganSheet->getColumnDimension($col)->setWidth($w);
+        }
+        $configurePrintSheet($gabunganSheet, 'K', 4);
+
+        // Sheet 3: Paket Set (ltset) & Rincian Komponen
+        $setSheet = $spreadsheet->createSheet();
+        $setSheet->setTitle('Paket Set (ltset)');
+        $setSheet->mergeCells('A1:K1');
+        $setSheet->setCellValue('A1', 'PT AUTO PRIMA SUKSES — PRICE LIST PAKET SET (ltset) & RINCIAN KOMPONEN');
+        $setSheet->getStyle('A1')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 13, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '0B2D6B']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $setSheet->getRowDimension(1)->setRowHeight(28);
+
+        $setHeaders = [
+            'No', 'Nama Paket Set (Price List)', 'Kemasan',
+            'HET Base Satuan (Rp)', 'HET Hardener Satuan (Rp)',
+            'Modal / PO Set (Rp)', 'HET Jatim Set (Rp)', 'Harga Bali +5% Set (Rp)',
+            'Untung Jatim (Rp)', 'Margin Jatim (%)', 'Untung Bali (Rp)',
+        ];
+        foreach ($setHeaders as $idx => $label) {
+            $col = Coordinate::stringFromColumnIndex($idx + 1);
+            $setSheet->setCellValue("{$col}3", $label);
+        }
+        $setSheet->getStyle('A3:K3')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 9.5, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '0B2D6B']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
+        ]);
+        $setSheet->getRowDimension(3)->setRowHeight(28);
+
+        $setRow = 4;
+        foreach ($matchedSets as $i => $item) {
+            $b = $item['b'];
+            $h = $item['h'];
             $modal = round((float) $b->purchase_price + (float) $h->purchase_price, 2);
             $jatim = round((float) $b->selling_price + (float) $h->selling_price, 2);
             $bali = round((float) $b->effective_bali_price + (float) $h->effective_bali_price, 2);
 
             $setSheet->setCellValue("A{$setRow}", $i + 1);
-            $setSheet->setCellValue("B{$setRow}", $label);
-            $setSheet->setCellValue("C{$setRow}", $pack);
-            $setSheet->setCellValue("D{$setRow}", $modal);
-            $setSheet->setCellValue("E{$setRow}", $jatim);
-            $setSheet->setCellValue("F{$setRow}", $bali);
-            $setSheet->setCellValue("G{$setRow}", "=E{$setRow}-D{$setRow}");
-            $setSheet->setCellValue("H{$setRow}", "=IF(E{$setRow}>0,(E{$setRow}-D{$setRow})/E{$setRow},0)");
-            $setSheet->setCellValue("I{$setRow}", "=F{$setRow}-D{$setRow}");
+            $setSheet->setCellValue("B{$setRow}", $item['label']);
+            $setSheet->setCellValue("C{$setRow}", $item['pack']);
+            $setSheet->setCellValue("D{$setRow}", round((float) $b->selling_price, 2));
+            $setSheet->setCellValue("E{$setRow}", round((float) $h->selling_price, 2));
+            $setSheet->setCellValue("F{$setRow}", $modal);
+            $setSheet->setCellValue("G{$setRow}", $jatim);
+            $setSheet->setCellValue("H{$setRow}", $bali);
+            $setSheet->setCellValue("I{$setRow}", "=G{$setRow}-F{$setRow}");
+            $setSheet->setCellValue("J{$setRow}", "=IF(G{$setRow}>0,(G{$setRow}-F{$setRow})/G{$setRow},0)");
+            $setSheet->setCellValue("K{$setRow}", "=H{$setRow}-F{$setRow}");
             $setSheet->getRowDimension($setRow)->setRowHeight(21);
             $setRow++;
         }
 
         if ($setRow > 4) {
             $lastSetRow = $setRow - 1;
-            $setSheet->getStyle("A4:I{$lastSetRow}")->applyFromArray([
+            $setSheet->getStyle("A4:K{$lastSetRow}")->applyFromArray([
                 'font' => ['size' => 10],
                 'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
                 'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
             ]);
             $setSheet->getStyle("A4:A{$lastSetRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $setSheet->getStyle("C4:C{$lastSetRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $setSheet->getStyle("D4:G{$lastSetRow}")->getNumberFormat()->setFormatCode('#,##0');
-            $setSheet->getStyle("I4:I{$lastSetRow}")->getNumberFormat()->setFormatCode('#,##0');
-            $setSheet->getStyle("H4:H{$lastSetRow}")->getNumberFormat()->setFormatCode('0.0%');
-            $setSheet->getStyle("G4:H{$lastSetRow}")->getFont()->setBold(true)->getColor()->setRGB('047857');
-            $setSheet->getStyle("I4:I{$lastSetRow}")->getFont()->setBold(true)->getColor()->setRGB('0B2D6B');
+            $setSheet->getStyle("D4:I{$lastSetRow}")->getNumberFormat()->setFormatCode('#,##0');
+            $setSheet->getStyle("K4:K{$lastSetRow}")->getNumberFormat()->setFormatCode('#,##0');
+            $setSheet->getStyle("J4:J{$lastSetRow}")->getNumberFormat()->setFormatCode('0.0%');
+            $setSheet->getStyle("I4:J{$lastSetRow}")->getFont()->setBold(true)->getColor()->setRGB('047857');
+            $setSheet->getStyle("K4:K{$lastSetRow}")->getFont()->setBold(true)->getColor()->setRGB('0B2D6B');
         }
 
-        foreach (['A' => 5, 'B' => 44, 'C' => 14, 'D' => 20, 'E' => 19, 'F' => 21, 'G' => 18, 'H' => 14, 'I' => 18] as $col => $w) {
+        foreach (['A' => 5, 'B' => 42, 'C' => 13, 'D' => 19, 'E' => 21, 'F' => 18, 'G' => 18, 'H' => 20, 'I' => 18, 'J' => 14, 'K' => 18] as $col => $w) {
             $setSheet->getColumnDimension($col)->setWidth($w);
         }
-        $configurePrintSheet($setSheet, 'I', 3);
+        $configurePrintSheet($setSheet, 'K', 3);
 
         $spreadsheet->setActiveSheetIndex(0);
         $filename = 'Price-List-Modal-Margin-APS-'.now()->format('Y-m-d').'.xlsx';
