@@ -257,15 +257,9 @@
                style="display:inline-block;background:#f8fafc;color:#0B2D6B;border:1px solid #cbd5e1;padding:8px 14px;font-weight:700;font-size:12px;border-radius:8px;text-decoration:none;">
                 Mode Struk Thermal (58mm/80mm)
             </a>
-            <button type="button" id="btn-pdf-clean" class="btn-print" style="background:#D91B24;" onclick="openCleanPdf()">
-                Cetak PDF Bersih (Tanpa Link)
+            <button type="button" id="btn-pdf-clean" class="btn-print" onclick="openCleanPdf()">
+                Cetak Faktur (Tanpa Link)
             </button>
-            <button type="button" class="btn-print" onclick="window.print()">
-                Print Langsung (Browser)
-            </button>
-        </div>
-        <div style="width:100%;font-size:11px;color:#475569;text-align:right;">
-            *Gunakan <strong>Cetak PDF Bersih</strong> agar bebas dari tulisan link/tanggal browser dan pas <strong>1/2 A4 HVS (210×148 mm)</strong>.
         </div>
     </div>
 
@@ -460,6 +454,7 @@
             };
 
             html2pdf().set(opt).from(sheet).toPdf().get('pdf').then(function (pdf) {
+                pdf.autoPrint();
                 const url = pdf.output('bloburl');
                 const win = window.open(url, '_blank');
                 if (!win) {
@@ -472,7 +467,7 @@
                 sheet.style.minHeight = prevMinHeight;
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = 'Cetak PDF Bersih (Tanpa Link)';
+                    btn.textContent = 'Cetak Faktur (Tanpa Link)';
                 }
             });
         }

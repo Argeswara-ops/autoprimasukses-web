@@ -69,11 +69,8 @@
                 <option value="a4">A4 Penuh (210×297 mm)</option>
             </select>
         </label>
-        <button type="button" id="btn-pdf-clean" class="btn-print" style="background:#D91B24;" onclick="openCleanPdf()">
-            Cetak PDF Bersih (Tanpa Link)
-        </button>
-        <button type="button" class="btn-print" onclick="window.print()">
-            Print Langsung (Browser)
+        <button type="button" id="btn-pdf-clean" class="btn-print" onclick="openCleanPdf()">
+            Cetak Surat Jalan (Tanpa Link)
         </button>
     </div>
 
@@ -207,6 +204,7 @@
             };
 
             html2pdf().set(opt).from(document.body).toPdf().get('pdf').then(function (pdf) {
+                pdf.autoPrint();
                 const url = pdf.output('bloburl');
                 const win = window.open(url, '_blank');
                 if (!win) {
@@ -217,7 +215,7 @@
             }).finally(function () {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = 'Cetak PDF Bersih (Tanpa Link)';
+                    btn.textContent = 'Cetak Surat Jalan (Tanpa Link)';
                 }
             });
         }
