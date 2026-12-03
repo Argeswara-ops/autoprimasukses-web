@@ -405,6 +405,8 @@
         if (focusSearch) {
             setTimeout(() => document.getElementById(`product-search-${currentIdx}`)?.focus(), 20);
         }
+
+        return currentIdx;
     }
 
     function removeRow(idx) {
@@ -623,7 +625,10 @@
     function addProductSetPackage() {
         const key = document.getElementById('set-package-select')?.value || '';
         const qty = Math.max(1, parseInt(document.getElementById('set-package-qty')?.value || '1', 10));
-        if (!key) return;
+        if (!key) {
+            window.showToast?.({ type: 'warning', title: 'Pilih Paket Set', message: 'Silakan pilih paket set terlebih dahulu.' });
+            return;
+        }
 
         const pair = resolveSetPackagePair(key);
         if (!pair) {
