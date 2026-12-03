@@ -352,7 +352,8 @@
         <div class="bank-box">
             @if(($invoice->payment_method ?? '') === 'Tunai / Cash')
             <p class="bank-title">Pembayaran: Tunai / Cash</p>
-            <p>PT AUTO PRIMA SUKSES</p>
+            <p>Transfer Bank: BCA 018-453-8373</p>
+            <p>a/n ARGESWARA PRADANA KARAMULLAH</p>
             <p>*No. Faktur: {{ $invoice->invoice_number }}</p>
             @else
             <p class="bank-title">Transfer Bank: BCA 018-453-8373</p>
