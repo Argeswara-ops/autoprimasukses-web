@@ -64,6 +64,15 @@
                     <span>Faktur &amp; Invoice</span>
                 </a>
 
+                {{-- Laporan Sales --}}
+                <a href="{{ route('sales_report.index') }}"
+                   class="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold transition {{ request()->routeIs('sales_report.*') ? 'bg-white text-[#0B2D6B] shadow-md shadow-black/10' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="h-5 w-5 shrink-0 transition {{ request()->routeIs('sales_report.*') ? 'text-[#0B2D6B]' : 'text-blue-200 group-hover:text-white' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                    <span>Laporan Sales</span>
+                </a>
+
                 {{-- Pelanggan / Bengkel --}}
                 <a href="{{ route('customers.index') }}"
                    class="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold transition {{ request()->routeIs('customers.*') ? 'bg-white text-[#0B2D6B] shadow-md shadow-black/10' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}">
@@ -200,6 +209,7 @@
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('dashboard') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Dashboard</a>
                     <a href="{{ route('products.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('products.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Produk &amp; Stok</a>
                     <a href="{{ route('invoices.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('invoices.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Faktur &amp; Invoice</a>
+                    <a href="{{ route('sales_report.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('sales_report.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Laporan Sales</a>
                     <a href="{{ route('customers.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('customers.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Pelanggan / Bengkel</a>
                     <a href="{{ route('purchase_orders.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold {{ request()->routeIs('purchase_orders.*') ? 'bg-white text-[#0B2D6B]' : 'text-blue-100 hover:bg-white/10' }}">Suggest PO Jatim</a>
 
@@ -390,6 +400,7 @@
                 <a href="{{ route('dashboard') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('dashboard') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Dashboard</a>
                 <a href="{{ route('products.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('products.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Produk</a>
                 <a href="{{ route('invoices.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('invoices.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Invoice</a>
+                <a href="{{ route('sales_report.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('sales_report.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Laporan Sales</a>
                 <a href="{{ route('customers.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('customers.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Pelanggan</a>
                 <a href="{{ route('purchase_orders.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('purchase_orders.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Suggest PO</a>
                 <a href="{{ route('homepage.edit') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold {{ request()->routeIs('homepage.*') ? 'bg-[#0B2D6B] text-white' : 'bg-slate-100 text-slate-600' }}">Beranda</a>

@@ -11,6 +11,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\SuggestPoController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,9 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureApprovedAdmin::class])->gr
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read_all');
     Route::post('/notifications/dismiss', [NotificationController::class, 'dismiss'])->name('notifications.dismiss');
     Route::post('/notifications/dismiss-all', [NotificationController::class, 'dismissAll'])->name('notifications.dismiss_all');
+
+    Route::get('/sales-report', [SalesReportController::class, 'index'])->name('sales_report.index');
+    Route::get('/sales-report/export-excel', [SalesReportController::class, 'exportExcel'])->name('sales_report.export_excel');
 
     Route::middleware([\App\Http\Middleware\EnsureSuperAdmin::class])->group(function () {
         Route::resource('admin-users', AdminUserController::class)

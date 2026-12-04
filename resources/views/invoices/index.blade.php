@@ -9,13 +9,22 @@
             <h1 class="mt-1 text-3xl font-black text-[#0B2D6B]">Faktur & Invoice Penjualan</h1>
             <p class="mt-1 text-sm text-slate-500 font-medium">Kelola seluruh dokumen faktur komersial, pencatatan termin pembayaran, dan pemantauan piutang pelanggan.</p>
         </div>
-        <a href="{{ route('invoices.create') }}"
-           class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0B2D6B] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#09245a] transition">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-            </svg>
-            Buat Faktur Baru
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('sales_report.index') }}"
+               class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-emerald-700 transition">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+                Laporan Sales &amp; Excel
+            </a>
+            <a href="{{ route('invoices.create') }}"
+               class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0B2D6B] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#09245a] transition">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                Buat Faktur Baru
+            </a>
+        </div>
     </div>
 
     {{-- Financial Metric Summary Cards --}}
