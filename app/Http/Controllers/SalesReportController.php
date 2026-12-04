@@ -394,7 +394,12 @@ class SalesReportController extends Controller
         $configurePrintSheet($sheet3, 4);
 
         $spreadsheet->setActiveSheetIndex(0);
-        $filename = 'Laporan-Penjualan-Sales-APS-'.now()->format('Y-m-d').'.xlsx';
+        $salesSlug = match ($filters['sales_person']) {
+            '' => 'Semua-Sales',
+            '__none__' => 'Direct-Kantor',
+            default => \Illuminate\Support\Str::slug($filters['sales_person']) ?: 'Sales',
+        };
+        $filename = "Laporan-Penjualan-{$salesSlug}-APS-".now()->format('Y-m-d').'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);

@@ -10,12 +10,19 @@
             <p class="mt-1 text-sm text-slate-500 font-medium">Pantau omzet, piutang, estimasi laba, dan rincian transaksi per salesman serta ekspor ke Excel.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            @php
+                $activeSalesLabel = match ($filters['sales_person']) {
+                    '' => 'Semua Sales',
+                    '__none__' => 'Direct / Tanpa Sales',
+                    default => $filters['sales_person'],
+                };
+            @endphp
             <a href="{{ route('sales_report.export_excel', request()->query()) }}"
                class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-emerald-700 transition">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
-                Export Excel Laporan
+                Export Excel ({{ $activeSalesLabel }})
             </a>
             <a href="{{ route('invoices.create') }}"
                class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0B2D6B] px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#09245a] transition">
@@ -53,8 +60,8 @@
           class="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_auto]">
         <div>
             <label class="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">Salesman</label>
-            <select name="sales_person"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-[#0B2D6B] outline-none">
+            <select name="sales_person" onchange="this.form.submit()"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-[#0B2D6B] outline-none cursor-pointer">
                 <option value="">Semua Salesman</option>
                 @foreach($salesmenOptions as $salesName)
                     <option value="{{ $salesName }}" @selected(mb_strtolower($filters['sales_person']) === mb_strtolower($salesName))>{{ $salesName }}</option>
@@ -74,8 +81,8 @@
         </div>
         <div>
             <label class="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">Status</label>
-            <select name="status"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-[#0B2D6B] outline-none">
+            <select name="status" onchange="this.form.submit()"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-[#0B2D6B] outline-none cursor-pointer">
                 <option value="">Semua Status</option>
                 <option value="Lunas" @selected($filters['status'] === 'Lunas')>Lunas</option>
                 <option value="Belum Lunas" @selected($filters['status'] === 'Belum Lunas')>Belum Lunas</option>
@@ -117,6 +124,7 @@
                         <th class="px-5 py-3 text-right">Piutang (Rp)</th>
                         <th class="px-5 py-3 text-right">Est. Laba (Rp)</th>
                         <th class="px-5 py-3 text-right">Kontribusi</th>
+                        <th class="px-5 py-3 text-center">Ekspor</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -135,10 +143,16 @@
                         <td class="px-5 py-3.5 text-right font-bold text-[#D91B24] tabular-nums whitespace-nowrap">Rp {{ number_format($recap['unpaid_total'], 0, ',', '.') }}</td>
                         <td class="px-5 py-3.5 text-right font-bold text-emerald-700 tabular-nums whitespace-nowrap">Rp {{ number_format($recap['estimated_profit'], 0, ',', '.') }}</td>
                         <td class="px-5 py-3.5 text-right font-black text-[#0B2D6B] tabular-nums">{{ number_format($recap['share_pct'], 1) }}%</td>
+                        <td class="px-5 py-3.5 text-center whitespace-nowrap">
+                            <a href="{{ route('sales_report.export_excel', array_merge(request()->except('page'), ['sales_person' => $recap['filter_value']])) }}"
+                               class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-black text-emerald-700 hover:bg-emerald-600 hover:text-white transition">
+                                Excel
+                            </a>
+                        </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="px-5 py-8 text-center text-sm text-slate-400">Belum ada data penjualan pada filter ini.</td>
+                        <td colspan="9" class="px-5 py-8 text-center text-sm text-slate-400">Belum ada data penjualan pada filter ini.</td>
                     </tr>
                     @endforelse
                 </tbody>
